@@ -21,13 +21,15 @@ const labelPermission=(key:string)=>permissionLabels[key]??key
 
 function useResource<T>(path:string, page?:number) {
   const [generation,setGeneration]=useState(0)
-  const [state,setState]=useState<State<T>>({kind:"loading"})
+  const requestKey=path+":"+String(page??"")+":"+generation
+  const [result,setResult]=useState<{key:string;state:State<T>}|null>(null)
+  const state:State<T>=result?.key===requestKey?result.state:{kind:"loading"}
   useEffect(()=>{
     const controller=new AbortController()
-    getIdentity<T>(path,page,controller.signal).then(({data,meta})=>{if(!controller.signal.aborted)setState({kind:"ready",data,meta})}).catch(error=>{if(!controller.signal.aborted)setState({kind:"error",error})})
+    getIdentity<T>(path,page,controller.signal).then(({data,meta})=>{if(!controller.signal.aborted)setResult({key:requestKey,state:{kind:"ready",data,meta}})}).catch(error=>{if(!controller.signal.aborted)setResult({key:requestKey,state:{kind:"error",error}})})
     return ()=>controller.abort()
-  },[path,page,generation])
-  return {state,reload:()=>{setState({kind:"loading"});setGeneration(v=>v+1)}}
+  },[path,page,requestKey])
+  return {state,reload:()=>setGeneration(v=>v+1)}
 }
 function LoadState<T>({state,reload,children,onExpired}:{state:State<T>;reload:()=>void;children:(data:T,meta?:PageMeta)=>ReactNode;onExpired:Expired}) {
   if(state.kind==="loading")return <SurfaceCard className="identity-card"><p role="status">جاري تحميل البيانات…</p></SurfaceCard>

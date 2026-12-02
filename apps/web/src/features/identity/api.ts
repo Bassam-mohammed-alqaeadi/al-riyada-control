@@ -9,6 +9,7 @@ export type Staff = { id: string | number; name: string; email: string; active: 
 export type Role = { id: string | number; key: string; name: string; permissions: string[] }
 export type AuditEvent = { id: string | number; actor_id: string | number; action: string; occurred_at: string; correlation_id: string; resource_type: string | null; resource_id: string | number | null }
 
+export const SESSION_EXPIRED_EVENT = "riyada-identity-session-expired"
 export class IdentityError extends Error {
   constructor(public readonly status: number, public readonly fields: Record<string, string[]> = {}) {
     super(status === 401 ? "انتهت الجلسة أو بيانات الدخول غير صحيحة." :
@@ -35,6 +36,9 @@ async function send<T>(path: string, options: RequestInit = {}, page?: number): 
   const response = await fetch(identityUrl(path, page), { ...options, headers, credentials: "same-origin", cache: "no-store", redirect: "error" })
   const body: unknown = await response.json().catch(() => null)
   if (!response.ok) {
+    if (response.status === 401 && !options.signal?.aborted && typeof window !== "undefined" && !["auth/me","auth/login","auth/csrf"].includes(path)) {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    }
     const fields = body && typeof body === "object" && "errors" in body && body.errors && typeof body.errors === "object" ? body.errors as Record<string,string[]> : {}
     throw new IdentityError(response.status, fields)
   }

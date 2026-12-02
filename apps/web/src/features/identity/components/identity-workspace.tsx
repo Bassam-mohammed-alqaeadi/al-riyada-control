@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react"
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -9,7 +9,7 @@ import { SurfaceCard } from "@/components/shared/surface-card"
 import { ResultNotice } from "@/components/shared/result-notice"
 import { PageHeading } from "@/components/shared/page-heading"
 import { normalizePreferences, type Preferences } from "@/lib/preferences/definition"
-import { getIdentity, mutateIdentity, messageFor, IdentityError, profileIsValid, type IdentityProfile } from "../api"
+import { getIdentity, mutateIdentity, messageFor, IdentityError, profileIsValid, SESSION_EXPIRED_EVENT, type IdentityProfile } from "../api"
 import { CompanyPanel, BranchPanel, StaffPanel, RolesPanel, AuditPanel } from "./identity-admin-panels"
 
 type Session = { kind: "loading" | "guest" | "unavailable"; message?: string } | { kind: "ready"; profile: IdentityProfile }
@@ -42,7 +42,12 @@ export function IdentityWorkspace() {
     return () => controller.abort()
   },[attempt])
   function refresh() { setError("");setSession({kind:"loading"});setAttempt(n=>n+1) }
-  function expired(e:unknown) { if(e instanceof IdentityError && e.status===401){setSession({kind:"guest",message:"انتهت الجلسة. سجل الدخول مجدداً."});setError("")} }
+  const expireSession=useCallback(()=>{setSession({kind:"guest",message:"انتهت الجلسة. سجل الدخول مجدداً."});setError("");setTab("account")},[])
+  const expired=useCallback((e:unknown)=>{if(e instanceof IdentityError&&e.status===401)expireSession()},[expireSession])
+  useEffect(()=>{
+    window.addEventListener(SESSION_EXPIRED_EVENT,expireSession)
+    return()=>window.removeEventListener(SESSION_EXPIRED_EVENT,expireSession)
+  },[expireSession])
   async function login(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();if(busy)return
     const form=event.currentTarget, data=new FormData(form)
@@ -61,7 +66,7 @@ export function IdentityWorkspace() {
   const available=profile?tabs.filter(t=>t.id==="account"||!profile.must_change_password&&t.permission&&profile.permissions.includes(t.permission)):[]
   const selected=available.some(t=>t.id===tab)?tab:"account"
   return <main className="identity-shell" dir="rtl">
-    <header className="identity-banner"><div className="identity-brand"><Image src="/brand/company-logo.webp" width={52} height={52} alt="" loading="eager" unoptimized/><div><strong>الريادة كنترول</strong><small>إدارة الهوية · اختبار محلي</small></div></div><div className="identity-actions">{profile&&<><span>{profile.name}</span><Button variant="outline" disabled={busy} onClick={logout}>تسجيل الخروج</Button></>}<Link href="/">جاهزية النظام</Link></div></header>
+    <header className="identity-banner"><div className="identity-brand"><Image src="/brand/company-logo.webp" width={52} height={52} alt="" loading="eager" unoptimized/><div><strong>الريادة كنترول</strong><small>إدارة الهوية · اختبار محلي</small></div></div><div className="identity-actions">{profile&&<><span>{profile.name}</span><Button variant="ghost" disabled={busy} onClick={refresh}>تحديث الجلسة</Button><Button variant="outline" disabled={busy} onClick={logout}>تسجيل الخروج</Button></>}<Link href="/">جاهزية النظام</Link></div></header>
     {error&&<ResultNotice tone="error" message={error} onDismiss={()=>setError("")}/>}
     {session.kind==="loading"&&<SurfaceCard className="identity-login"><p role="status">جاري التحقق من الجلسة…</p></SurfaceCard>}
     {session.kind==="unavailable"&&<SurfaceCard className="identity-login identity-form"><ResultNotice tone="error" message={session.message??"الخدمة غير متاحة"}/><Button onClick={refresh}>إعادة التحقق</Button><p className="identity-note">تحقق من تشغيل Laravel وتمكين التجربة المحلية في الطرفين.</p></SurfaceCard>}
