@@ -1,28 +1,19 @@
 "use client"
 
-import { useEffect, useRef, useState, useTransition, useSyncExternalStore, type ReactNode } from "react"
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { usePreferences, updatePreferences, useEffectiveDark } from "@/lib/preferences/store"
 import { WorkspaceHeader } from "./workspace-header"
 import { WorkspaceSidebar } from "./workspace-sidebar"
 import { PageRefreshProvider, usePageRefreshController } from "./page-refresh"
 
-const themeKey = "riyada-theme"
-const themeEvent = "riyada-theme-change"
-const densityKey = "riyada-density"
-function subscribe(notify: () => void) {
-  window.addEventListener("storage", notify); window.addEventListener(themeEvent, notify)
-  return () => { window.removeEventListener("storage", notify); window.removeEventListener(themeEvent, notify) }
-}
-function readTheme() { try { return window.localStorage.getItem(themeKey) === "dark" } catch { return false } }
-function serverTheme() { return false }
-function readDensity() { try { return window.localStorage.getItem(densityKey) !== "comfortable" } catch { return true } }
-function serverDensity() { return true }
 export function WorkspaceLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname(); const router = useRouter()
-  const [collapsed, setCollapsed] = useState(false)
+  const preferences = usePreferences()
+  const collapsed = preferences.sidebarCollapsed
   const [mobileOpen, setMobileOpen] = useState(false)
-  const dark = useSyncExternalStore(subscribe, readTheme, serverTheme)
-  const compact = useSyncExternalStore(subscribe, readDensity, serverDensity)
+  const dark = useEffectiveDark(preferences.theme)
+  const compact = preferences.density === "compact"
   const [refreshing, startRefresh] = useTransition()
   const pageRefresh = usePageRefreshController()
   const contentScroll = useRef<HTMLDivElement>(null)
@@ -38,17 +29,13 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
     mq.addEventListener("change", change)
     return () => mq.removeEventListener("change", change)
   }, [])
-  function toggleDensity() {
-    try { window.localStorage.setItem(densityKey, compact ? "comfortable" : "compact"); window.dispatchEvent(new Event(themeEvent)) } catch { /* local storage unavailable */ }
-  }
+  function toggleDensity() { updatePreferences({density:compact?"comfortable":"compact"}) }
   function toggleMenu() {
     if (window.matchMedia("(max-width: 700px)").matches) setMobileOpen(open => !open)
-    else setCollapsed(current => !current)
+    else updatePreferences({sidebarCollapsed:!collapsed})
   }
-  function toggleTheme() {
-    try { window.localStorage.setItem(themeKey, dark ? "light" : "dark"); window.dispatchEvent(new Event(themeEvent)) } catch { /* local storage unavailable */ }
-  }
-  return <div className={`app-shell ${dark ? "dark-theme dark" : ""}`} dir="rtl" data-density={compact ? "compact" : "comfortable"}>
+  function toggleTheme() { updatePreferences({theme:dark?"light":"dark"}) }
+  return <div className={`app-shell ${dark ? "dark-theme dark" : ""}`} dir="rtl" data-motion={preferences.motion} data-density={compact ? "compact" : "comfortable"}>
     <PageRefreshProvider register={pageRefresh.register}>
       <WorkspaceSidebar collapsed={collapsed} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)}/>
       <div className={`app-main riyada-workspace-main ${collapsed ? "main-expanded" : ""}`} inert={mobileOpen}>

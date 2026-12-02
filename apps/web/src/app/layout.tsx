@@ -1,3 +1,4 @@
+import { activeLocale, locales } from "@/lib/localization"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import "./globals.css"
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/company-logo.webp" },
 }
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="ar" dir="rtl"><body className="antialiased">{children}</body></html>
+  return <html lang={activeLocale} dir={locales[activeLocale].dir}><body className="antialiased">{children}</body></html>
 }

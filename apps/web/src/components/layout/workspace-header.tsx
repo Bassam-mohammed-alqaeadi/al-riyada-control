@@ -5,14 +5,16 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Bell, ChevronDown, Menu, Moon, Plus, Search, Sun, UserRound, Settings, LogOut, RefreshCw, SlidersHorizontal } from "lucide-react"
 import { workspaceHome, workspaceNavigation, workspaceGroups } from "./workspace-navigation"
+import { usePreferences, updatePreferences } from "@/lib/preferences/store"
 import { WorkspaceSearch } from "./workspace-search"
 type Props = {
   onRefresh: () => void; refreshAvailable: boolean; refreshing: boolean;
   onMenu: () => void; menuOpen: boolean; collapsed: boolean; dark: boolean; onTheme: () => void; compact: boolean; onDensity: () => void;
 }
 const additions=[["طلب جديد","/admin/requests"],["منتج جديد","/admin/products"],["خدمة جديدة","/admin/services"],["عميل جديد","/admin/customers"],["عرض سعر","/admin/sales"]] as const
-export function WorkspaceHeader({ onRefresh, refreshAvailable, refreshing, onMenu, menuOpen, collapsed, dark, onTheme, compact, onDensity }: Props) {
+export function WorkspaceHeader({ onRefresh, refreshAvailable, refreshing, onMenu, menuOpen, collapsed, dark, compact, onDensity }: Props) {
   const pathname=usePathname()
+  const personal = usePreferences()
   const [mobileSearch,setMobileSearch]=useState(false)
   const [isMobile,setIsMobile]=useState(false)
   const [panel,setPanel]=useState<"quick"|"notifications"|"profile"|null>(null)
@@ -59,10 +61,11 @@ export function WorkspaceHeader({ onRefresh, refreshAvailable, refreshing, onMen
         <button type="button" className="arc-profile-trigger" aria-label="حساب المستخدم" aria-expanded={panel==="profile"} aria-controls={panel==="profile"?"arc-profile":undefined} onClick={e=>toggle("profile",e.currentTarget)}><span className="arc-avatar"><UserRound size={21}/></span><ChevronDown className="arc-profile-chevron" size={14}/></button>
         {panel==="profile"&&<div id="arc-profile" className="riyada-header-pop arc-profile-card arc-motion-pop">
           <div className="arc-profile-identity"><span className="arc-avatar"><UserRound size={26}/></span><div><strong>حساب المستخدم</strong><small>الريادة كنترول · معاينة</small></div></div>
-          <div className="arc-profile-setting"><span>المظهر</span><div className="arc-segment" data-alt={dark}><i aria-hidden="true"/><button type="button" aria-pressed={!dark} onClick={()=>{if(dark)onTheme()}}><Sun size={16}/>فاتح</button><button type="button" aria-pressed={dark} onClick={()=>{if(!dark)onTheme()}}><Moon size={16}/>داكن</button></div></div>
+          <div className="arc-profile-setting"><span>المظهر</span><div className="arc-segment" data-alt={dark}><i aria-hidden="true"/><button type="button" aria-pressed={!dark} onClick={()=>updatePreferences({theme:"light"})}><Sun size={16}/>فاتح</button><button type="button" aria-pressed={dark} onClick={()=>updatePreferences({theme:"dark"})}><Moon size={16}/>داكن</button></div></div>
+          {personal.theme==="system"&&<small className="arc-pop-note">المظهر يتبع الجهاز</small>}
           <div className="arc-profile-setting"><span>اللغة</span><div className="arc-segment"><i aria-hidden="true"/><button type="button" aria-pressed="true">العربية</button><button type="button" disabled title="الترجمة الكاملة في الحزمة التالية">EN</button></div><small className="arc-pop-note">الإنجليزية قيد التأسيس</small></div>
           <button className="arc-profile-row" type="button" aria-expanded={preferences} onClick={()=>setPreferences(v=>!v)}><Settings size={19}/>الإعدادات الشخصية<ChevronDown size={14}/></button>
-          {preferences&&<div className="arc-personal-settings"><button type="button" onClick={onDensity}><SlidersHorizontal size={16}/>{compact?"كثافة مريحة":"كثافة مضغوطة"}</button><button type="button" disabled={!refreshAvailable||refreshing} onClick={onRefresh}><RefreshCw size={16}/>تحديث الصفحة</button><p className="arc-pop-note">إعدادات الحساب والأمان بعد المصادقة.</p></div>}
+          {preferences&&<div className="arc-personal-settings"><button type="button" onClick={onDensity}><SlidersHorizontal size={16}/>{compact?"كثافة مريحة":"كثافة مضغوطة"}</button><button type="button" disabled={!refreshAvailable||refreshing} onClick={onRefresh}><RefreshCw size={16}/>تحديث الصفحة</button>{process.env.NODE_ENV==="development"&&<Link href="/preferences" className="arc-profile-row" onClick={()=>setPanel(null)}><Settings size={16}/>جميع التفضيلات الشخصية</Link>}<p className="arc-pop-note">إعدادات الحساب والأمان بعد المصادقة.</p></div>}
           <button type="button" className="arc-profile-row arc-signout" disabled title="لا توجد جلسة مصادقة بعد"><LogOut size={19}/>تسجيل الخروج</button>
         </div>}
       </div>
