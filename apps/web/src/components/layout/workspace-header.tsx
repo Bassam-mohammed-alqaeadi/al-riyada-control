@@ -9,7 +9,7 @@ import { usePreferences, updatePreferences } from "@/lib/preferences/store"
 import { WorkspaceSearch } from "./workspace-search"
 type Props = {
   onRefresh: () => void; refreshAvailable: boolean; refreshing: boolean;
-  onMenu: () => void; menuOpen: boolean; collapsed: boolean; dark: boolean; onTheme: () => void; compact: boolean; onDensity: () => void;
+  onMenu: () => void; menuOpen: boolean; collapsed: boolean; dark: boolean; compact: boolean; onDensity: () => void;
 }
 const additions=[["طلب جديد","/admin/requests"],["منتج جديد","/admin/products"],["خدمة جديدة","/admin/services"],["عميل جديد","/admin/customers"],["عرض سعر","/admin/sales"]] as const
 export function WorkspaceHeader({ onRefresh, refreshAvailable, refreshing, onMenu, menuOpen, collapsed, dark, compact, onDensity }: Props) {
