@@ -1,10 +1,4 @@
 # Web application
-Next.js App Router, React, TypeScript. npm lockfile is authoritative; use npm ci.
+Next.js / React / TypeScript, npm. The owner's supplied previous design system is the canonical UI implementation: src/app/globals.css and layout/workspace-sidebar.css and workspace-header.css. Original UI and shared components retained; only brand colors and integration-specific layout wiring adapted. Cairo typography and source sizes and motion retained. See docs/implementation/M01-DESIGN-IMPORT.md.
 
-- src/app: routes, layouts, route-level loading/error/not-found.
-- src/features: domain-specific UI and API calls; diagnostics is the current implemented feature.
-- src/components/ui: accessible primitives; shared: reusable composed patterns; layout: application shell; brand: brand rendering. Add dynamic only when its actual renderer is implemented.
-- src/lib/api: server-only transport; no secrets in client components.
-- src/styles/tokens.css: canonical implemented semantic tokens; components.css: shared component styles. DOC-010 defines visual direction and runtime configuration plans.
-
-Run npm run dev, npm run lint, npm run typecheck, npm run build. Review AGENTS.md in this folder and the root. Current screen is a development diagnostic, not a public website or administrative system. No external fonts, invented business metrics or design dependencies. Brand preview uses a small supplied-image derivative, not a vector logo. Keep the original separately when it is uploaded.
+Local: after this import run npm install once to resolve new design dependencies and regenerate package-lock.json, then npm run lint, npm run typecheck, npm run build, npm run dev. Commit the reviewed lockfile to this same branch; subsequent installs use npm ci. The previous lockfile is intentionally retained until real resolution; CI will not pass npm ci before regeneration. / is a real diagnostics page; /design-system is a development-only component showcase, not business data. No auth/roles from the source project.

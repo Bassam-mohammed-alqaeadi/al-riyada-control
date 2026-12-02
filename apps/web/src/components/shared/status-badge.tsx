@@ -1,10 +1,5 @@
-import type { ReactNode } from "react";
+type StatusTone = "green" | "amber" | "red" | "blue" | "violet" | "neutral"
 
-type StatusBadgeProps = {
-  tone: "success" | "warning" | "danger" | "neutral";
-  children: ReactNode;
-};
-
-export function StatusBadge({ tone, children }: StatusBadgeProps) {
-  return <span className={"status status--" + tone}>{children}</span>;
+export function StatusBadge({ label, tone = "neutral" }: { label: string; tone?: StatusTone }) {
+  return <span className={`badge badge-${tone}`}><i aria-hidden="true" />{label}</span>
 }

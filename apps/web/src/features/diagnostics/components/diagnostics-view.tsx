@@ -1,51 +1,20 @@
-import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button"
+import { StatusBadge } from "@/components/shared/status-badge"
+import { PageHeading } from "@/components/shared/page-heading"
+import { SurfaceCard, CardHeader } from "@/components/shared/surface-card"
+import { DataTable } from "@/components/shared/data-table"
 
 export function DiagnosticsView({ api, database }: { api: boolean; database: boolean }) {
-  return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="kicker">M01 / التأسيس البرمجي</div>
-          <h1>جاهزية بيئة العمل</h1>
-          <p>فحص الاتصال بين مكونات المنصة قبل البدء في تشغيل أنظمة الأعمال.</p>
-        </div>
-        <form action="/" method="get">
-          <Button type="submit" variant="secondary">إعادة الفحص</Button>
-        </form>
-      </div>
-      <div className="diagnostic-layout">
-        <section className="diagnostic-panel" aria-labelledby="connection-title">
-          <div className="panel-header">
-            <h2 id="connection-title">حالة الخدمات</h2>
-            <p>نتائج الفحص عند تحميل الصفحة</p>
-          </div>
-          <dl className="service-list">
-            <div className="service-row">
-              <dt>الواجهة الأمامية<span className="service-detail">Next.js</span></dt>
-              <dd><StatusBadge tone="success">تعمل</StatusBadge></dd>
-            </div>
-            <div className="service-row" data-connected={api}>
-              <dt>خادم Laravel<span className="service-detail">استجابة الواجهة البرمجية</span></dt>
-              <dd><StatusBadge tone={api ? "success" : "danger"}>{api ? "يستجيب" : "غير متاح"}</StatusBadge></dd>
-            </div>
-            <div className="service-row">
-              <dt>قاعدة البيانات<span className="service-detail">PostgreSQL · فحص الاتصال</span></dt>
-              <dd><StatusBadge tone={database ? "success" : "warning"}>{database ? "متصلة" : "لم يتحقق الاتصال"}</StatusBadge></dd>
-            </div>
-          </dl>
-          <div className="panel-footer">لا يتضمن هذا الفحص اختبار المصادقة أو صلاحيات المستخدمين أو بيانات الأعمال.</div>
-        </section>
-        <aside className="diagnostic-panel aside-content" aria-label="عن بيئة العمل">
-          <h2>مرحلة التأسيس</h2>
-          <p>هذه واجهة داخلية للتحقق من بيئة التطوير، وليست الموقع الرسمي أو لوحة الإدارة النهائية.</p>
-          <hr className="aside-rule" />
-          <h2>مسارات الفحص</h2>
-          <code className="endpoint">GET /api/v1/health</code>
-          <code className="endpoint">GET /api/v1/ready</code>
-          <p>تُقرأ النتائج مباشرة من الخادم دون بيانات افتراضية.</p>
-        </aside>
-      </div>
-    </>
-  );
+  return <div className="space-y-4" data-connected={api}>
+    <PageHeading title="جاهزية بيئة العمل" description="فحص الاتصال بين مكونات المنصة قبل تشغيل أنظمة الأعمال." context="التأسيس البرمجي · M01" actions={<form action="/" method="get"><Button type="submit" variant="secondary">إعادة الفحص</Button></form>}/>
+    <SurfaceCard className="p-4 sm:p-5">
+      <CardHeader title="حالة الخدمات" description="نتائج الفحص الفعلية عند تحميل الصفحة"/>
+      <DataTable label="حالة الخدمات"><thead><tr><th scope="col">الخدمة</th><th scope="col">التفاصيل</th><th scope="col">الحالة</th></tr></thead><tbody>
+        <tr><td>الواجهة الأمامية</td><td>Next.js</td><td><StatusBadge tone="green" label="تعمل"/></td></tr>
+        <tr><td>خادم Laravel</td><td>استجابة الواجهة البرمجية</td><td><StatusBadge tone={api ? "green" : "red"} label={api ? "يستجيب" : "غير متاح"}/></td></tr>
+        <tr><td>قاعدة البيانات</td><td>PostgreSQL · فحص الاتصال</td><td><StatusBadge tone={database ? "green" : "amber"} label={database ? "متصلة" : "لم يتحقق الاتصال"}/></td></tr>
+      </tbody></DataTable>
+      <p className="mt-4 text-[var(--muted-ink)]">لا يتضمن هذا الفحص اختبار المصادقة أو الصلاحيات أو بيانات الأعمال.</p>
+    </SurfaceCard>
+  </div>
 }
