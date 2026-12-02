@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: Al-Riyada Control Bootstrap API
+  version: 0.1.0
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: API liveness independent of the database
+      responses:
+        '200':
+          description: API responding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '429':
+          description: Rate limit
+  /ready:
+    get:
+      operationId: getReadiness
+      summary: Basic database connectivity without exposing details
+      responses:
+        '200':
+          description: Database responding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ready'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unavailable'
+        '429':
+          description: Rate limit
+components:
+  schemas:
+    Health:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              enum: [ok]
+    Ready:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              enum: [ready]
+    Unavailable:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [SERVICE_UNAVAILABLE]
+            message:
+              type: string
