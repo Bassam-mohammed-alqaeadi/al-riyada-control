@@ -2,7 +2,12 @@
 - الإصدار: 0.1.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: التشغيل
 - [Architecture](DOC-006-TECHNICAL-ARCHITECTURE.md)، [Quality](../governance/DOC-015-QUALITY.md)، [Repository policy](../governance/REPOSITORY-POLICY.md). لا مزود استضافة أو CI/CD أو بيئة إنتاج مفعلة.
 
-```mermaid
+![DIA-016 — Engineering diagram](../diagrams/DIA-016.svg)
+
+<details>
+<summary>Mermaid source — DIA-016 (editable)</summary>
+
+```text
 flowchart LR
   PR["Reviewed change"] --> CHECK["Lint / types / tests / security"]
   CHECK --> BUILD["Immutable build artifacts"]
@@ -13,6 +18,8 @@ flowchart LR
   PROD --> MON["Monitor / reconcile"]
   MON --> FIX["Rollback compatible app or forward fix"]
 ```
+
+</details>
 نفس artifact المختبر يترقى للبيئة التالية بإعدادات تشغيل خارجية؛ لا بناء مختلف بلا دليل. local/test/staging/production منفصلة DB/secrets/storage/access. feature flags business-config versioned، لا استخدام flag لتعطيل أمان. build provenance/lockfile/commit/release notes/check outputs. GitHub Actions مقترحة: concurrency cancel stale، cache keyed by lockfiles، minimum permissions، job timeouts، no secrets for untrusted PR. لا CI ينشأ في M00، تفعيل checks في M01 حسب الميزانية والإتاحة.
 
 ## قاعدة البيانات والعمليات

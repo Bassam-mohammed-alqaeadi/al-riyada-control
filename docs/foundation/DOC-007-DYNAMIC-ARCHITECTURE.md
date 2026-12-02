@@ -26,7 +26,12 @@
 ## نموذج metadata مرشح
 تعريف ثابت key/id منفصل عن label المترجم؛ field_type enum مسجل (text, integer, decimal, boolean, date, datetime, enum, multi_enum, measurement, asset_ref, relation_ref)، validation، required، cardinality، constraints، default، scope، permission_ref، visibility expression، search/filter/sort capabilities، options، migration policy. وحدات القياس DOM-23. نوع البيانات لا يتبدل في نسخة منشورة؛ تغيير غير متوافق إصدار جديد وتحويل مدروس. لا حقول تضيف صلاحيات فعلية بمجرد الظهور. العلاقات المخصصة إلى نوع مرخص، نطاق واحد افتراضياً، تحقق عدم الازدواج والدورات عند اللزوم.
 
-```mermaid
+![DIA-008 — Engineering diagram](../diagrams/DIA-008.svg)
+
+<details>
+<summary>Mermaid source — DIA-008 (editable)</summary>
+
+```text
 flowchart LR
   ST["Platform Studio"] --> REG["Definition Registry"]
   REG --> VALID["Schema / Policy Validator"]
@@ -39,6 +44,8 @@ flowchart LR
   API --> RULE["Rules / workflow runtime"]
   API --> STORE[("Relational data + typed extensions")]
 ```
+
+</details>
 
 ## عقد العرض (مثال)
     schema_key: equipment
@@ -59,7 +66,12 @@ flowchart LR
 تعريف المفتاح في DOM-26 يحدد type/default/allowed scopes/precedence/validators/sensitive flag/cache policy. قيم التهيئة ذات إصدار في DOM-21؛ active release scoped. resolve(key, authenticated_context, release_id): تحقق النطاق ← اجمع المصادر المسموحة ← رتب حسب أولوية المفتاح ← تحقق النوع والقيود ← أعد value+provenance+version. فشل الإعداد الحساس fail closed. لا أسرار ضمن النتيجة. cache key يحتوي organization/scope/version/locale وسياسة الوصول اللازمة؛ invalidation بعد نشر موثوق.
 
 ## تغيير ونشر واسترجاع
-```mermaid
+![DIA-009 — Engineering diagram](../diagrams/DIA-009.svg)
+
+<details>
+<summary>Mermaid source — DIA-009 (editable)</summary>
+
+```text
 sequenceDiagram
   actor Admin
   participant Studio
@@ -77,13 +89,20 @@ sequenceDiagram
   Runtime->>Registry: Resolve active release
   Runtime-->>Admin: Effective configuration
 ```
+
+</details>
 المراجعة مرتبطة بالhash؛ تعديل المسودة يبطل الموافقة. compare-and-swap لمؤشر الإصدار؛ منع publish متزامن قديم. rollback إلى نسخة متوافقة أو إصدار تعويضي جديد؛ لا rollback لمعاملات. حفظ schema version لكل سجل. import/export يحمل format/version/id mapping/dependencies/hash دون أسرار؛ dry-run وفروقات وتحقق قبل apply.
 
 ## قواعد وأحداث
 AST نوعي AND/OR/NOT/comparisons على مصادر مسجلة، لا expressions قابلة لتنفيذ كود، حدود عمق وعدد وتعقيد بعد baseline. يحسم priority ثم tie-break ثابت؛ ارفض تعارضاً غير قابل للحسم. action handler يفحص policy وinvariants، يدعم idempotency/retry/correlation؛ حد recursion ودورات events. موافقات بشرية للأثر المالي/الأمني/النشر الحساس. سجل التفسير دون بيانات زائدة.
 
 ## مخطط الفئات والعقود المقترحة (DIA-018)
-```mermaid
+![DIA-018 — Engineering diagram](../diagrams/DIA-018.svg)
+
+<details>
+<summary>Mermaid source — DIA-018 (editable)</summary>
+
+```text
 classDiagram
   class SchemaRegistry {
     <<interface>>
@@ -133,6 +152,8 @@ classDiagram
   SettingsResolver --> PolicyEvaluator
   CapabilityRegistry --> FieldTypeHandler
 ```
+
+</details>
 هذا UML-style class diagram للعقود المنطقية وليس أسماء PHP ملزمة أو كوداً موجوداً. يوضح الاستبدال والاختبار عبر interfaces، لا يفرض inheritance أو طبقات إضافية على CRUD. تعاد مراجعة signatures وملكية capability registry (DOM-26) عند M03.
 
 ## مراحل التعميم

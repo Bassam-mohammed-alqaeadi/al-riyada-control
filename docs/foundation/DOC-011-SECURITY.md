@@ -3,7 +3,12 @@
 - [API](DOC-009-API.md)، [Roles](DOC-012-ROLES-PERMISSIONS.md)، [GOV-06](../governance/CONFIGURATION-GOVERNANCE.md). لا ادعاء امتثال أو فحص منفذ.
 
 ## حدود الثقة وتهديدات رئيسية
-```mermaid
+![DIA-014 — Engineering diagram](../diagrams/DIA-014.svg)
+
+<details>
+<summary>Mermaid source — DIA-014 (editable)</summary>
+
+```text
 flowchart LR
   B["Untrusted browser"] --> EDGE["TLS / rate limit"]
   EDGE --> APP["Laravel: auth + policy + validation"]
@@ -14,6 +19,8 @@ flowchart LR
   VERIFY --> APP
   APP --> AUD["Redacted audit"]
 ```
+
+</details>
 | تهديد | ضابط تصميم / اختبار سلبي |
 |---|---|
 | IDOR وcross-org/branch | authorize لكل سجل وحقل ونطاق؛ اختبر ID صالح لجهة أخرى |

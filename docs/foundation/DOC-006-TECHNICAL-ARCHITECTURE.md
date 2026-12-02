@@ -4,7 +4,12 @@
 - React + Laravel شرط مؤكد؛ Next.js وPostgreSQL وmodular monolith تصميم مرشح، لا نتائج اختبار توافق أو قرار اعتماد تفصيلي.
 
 ## C4-L1 — System Context
-```mermaid
+![DIA-001 — Engineering diagram](../diagrams/DIA-001.svg)
+
+<details>
+<summary>Mermaid source — DIA-001 (editable)</summary>
+
+```text
 flowchart LR
   V["Visitor / Customer"] --> ARC["Al-Riyada Control"]
   E["Employee / Technician"] --> ARC
@@ -15,10 +20,17 @@ flowchart LR
   ARC --> N["Messaging provider (optional)"]
   ARC --> F["External accounting (optional)"]
 ```
+
+</details>
 حدود الثقة: الإنترنت غير موثوق؛ الموظف ليس مدير منصة؛ موصلات الخارج تتحقق من الرسائل ولا تصل إلى DB. لا اختيار مزود في M00.
 
 ## C4-L2 — Containers
-```mermaid
+![DIA-002 — Engineering diagram](../diagrams/DIA-002.svg)
+
+<details>
+<summary>Mermaid source — DIA-002 (editable)</summary>
+
+```text
 flowchart TB
   U["Browsers / Mobile web"] --> WEB["React / Next.js web"]
   WEB --> API["Laravel API"]
@@ -34,10 +46,17 @@ flowchart TB
   WK --> OBS
   WEB --> OBS
 ```
+
+</details>
 تطبيق واجهات موحد مرشح: public، admin، portal، field ضمن route groups؛ فصل bundle والصلاحيات والحدود، SSR للمحتوى العام، عدم cache لبيانات خاصة دون مفاتيح عزل. لا أسرار في client. API هو سلطة الأعمال، لا تكرار منطق السعر أو الصلاحية في Next.js. في الإنتاج يفضل origin موحد/وكيل عكسي عند قبول ADR-0006. cache/queue/storage خيارات قابلة للاستبدال.
 
 ## C4-L3 — Components / Dependency rule
-```mermaid
+![DIA-003 — Engineering diagram](../diagrams/DIA-003.svg)
+
+<details>
+<summary>Mermaid source — DIA-003 (editable)</summary>
+
+```text
 flowchart TB
   HTTP["HTTP adapters / controllers"] --> APP["Application use cases"]
   APP --> DOM["Domain aggregates / policies"]
@@ -48,6 +67,8 @@ flowchart TB
   APP --> MOD["Other module public contracts"]
   DOM --> TYPES["Shared kernel: money / IDs / time"]
 ```
+
+</details>
 تدخل الأوامر عبر controllers وvalidation ثم authorization/use case ثم قواعد المجال؛ لا يمر Eloquent عبر عقد مجال. العقود تتعامل مع DTOs ثابتة، أخطاء معرفة، أو أحداث. لا يستورد domain طبقة UI أو infrastructure. لا container service locator في منطق المجال. لا shared kernel يحتوي منطق نشاط؛ أي خدمة مشتركة لها مالك واحد. يقرر ADR-0002 نمط تنظيم Laravel الفعلي؛ المثال لا يفرض DDD كامل في كل CRUD.
 
 ## بنية المستودع المقترحة
@@ -67,7 +88,12 @@ flowchart TB
 الهوية والسياق المصدق → policy → typed request → use case → transaction → audit/outbox → response؛ عمليات مزود خارجي بعد تثبيت الحالة اللازمة، retry محدود وidempotency، dead-letter/reconciliation، لا انتظار داخل transaction للشبكة. read models مخصصة للتقارير. تقسيم خدمة مستقلة فقط عند وجود قياس/متطلب عزل أو نشر؛ يبدأ من عقد ثابت لا rewrite.
 
 ## مخطط التوزيع
-```mermaid
+![DIA-004 — Engineering diagram](../diagrams/DIA-004.svg)
+
+<details>
+<summary>Mermaid source — DIA-004 (editable)</summary>
+
+```text
 flowchart LR
   subgraph Local_Windows
     W["localhost:3000"] --> A["127.0.0.1:8000"]
@@ -83,4 +109,6 @@ flowchart LR
     NA --> PS["Private storage"]
   end
 ```
+
+</details>
 لا تعرض DB أو queue للإنترنت. فصل بيئات وأسرار، مراقبة ونشر واستعادة حسب DOC-016. مخطط الإنتاج لا يحدد مزوداً أو سعة أو توفر HA. تثبت ميزانيات الأداء، اعتماديات الحزم، security threat model، وtest seams في M01 قبل اعتماد البنية.

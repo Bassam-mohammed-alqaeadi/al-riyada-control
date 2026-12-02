@@ -4,7 +4,12 @@
 
 ## نموذج التفويض
 DOM-24 يملك users, roles, permissions, role_permissions, role_assignments. role قابل للتكوين من قدرات مسجلة؛ grant يحمل organization ونطاق branch/channel عند انطباقه ومدة. RBAC يحدد الفعل؛ ABAC يضيق إلى السياق والملكية والحقول والسياسة؛ deny افتراضي، deny الصريح يتغلب على allow؛ fail closed عند غياب سياق. لا صلاحية global تعبر المؤسسات ضمنياً. service accounts مختلفة عن البشر وبنطاق محدود؛ جلسات/وظائف خلفية تعيد التحقق حسب نوع العملية. لا قبول scope غير مصدق من React.
-```mermaid
+![DIA-015 — Engineering diagram](../diagrams/DIA-015.svg)
+
+<details>
+<summary>Mermaid source — DIA-015 (editable)</summary>
+
+```text
 flowchart TD
   REQ["Actor + action + resource"] --> AUTH{"Authenticated?"}
   AUTH -->|No| DENY["Deny or public policy"]
@@ -18,6 +23,8 @@ flowchart TD
   SEP -->|Satisfied| ALLOW["Allow + audit"]
   SEP -->|Missing| DENY
 ```
+
+</details>
 المسارات العامة لها policy مستقلة لا تعني وصولاً عاماً للبيانات الداخلية.
 
 | قالب الدور | قدرات مرشحة | ممنوع افتراضياً |

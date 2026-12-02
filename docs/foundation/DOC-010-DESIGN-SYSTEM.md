@@ -10,7 +10,12 @@ Navigation/sidebar/breadcrumbs/command palette، buttons/inputs/combobox/date/fi
 لا HTML حر أو CSS/JS عشوائي من لوحة الإدارة. component registry keys ثابتة؛ props schema مقيد؛ unknown key يمنع نشر التهيئة أو يعرض fallback آمناً.
 
 ## هندسة التنقل
-```mermaid
+![DIA-013 — Engineering diagram](../diagrams/DIA-013.svg)
+
+<details>
+<summary>Mermaid source — DIA-013 (editable)</summary>
+
+```text
 flowchart TB
   ROOT["Digital experience"] --> PUBLIC["Public site / catalog"]
   ROOT --> ADMIN["Enterprise administration"]
@@ -24,6 +29,8 @@ flowchart TB
   PORTAL --> HISTORY["Requests / orders / documents"]
   FIELD --> TASK["Visits / tasks / reports"]
 ```
+
+</details>
 القائمة تقرأ قدرات الوحدة وصلاحياتها؛ إخفاء عنصر ليس تفويضاً. فصل مساحة التهيئة عن العمليات. بحث شامل بمصادر مصرح بها؛ deep links؛ فلاتر محفوظة مع scope؛ تحذير قبل ترك مسودة؛ حالات شبكة ضعيفة دون إعادة طلب مالي تلقائي بلا idempotency.
 
 ## معايير القبول

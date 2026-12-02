@@ -22,7 +22,12 @@
 | Page | DOM-14 | مسودة ونشر وإصدار، slug فريد لكل موقع/لغة |
 
 ## علاقات المجال (منطقية وليست جداول)
-```mermaid
+![DIA-005 — Engineering diagram](../diagrams/DIA-005.svg)
+
+<details>
+<summary>Mermaid source — DIA-005 (editable)</summary>
+
+```text
 flowchart LR
   ORG["Organization / Branch"] --> CUST["Customer"]
   ORG --> PROD["Product"]
@@ -44,8 +49,15 @@ flowchart LR
   INV --> PAY["Payment"]
 ```
 
+</details>
+
 ## مسارات عملية مرجعية
-```mermaid
+![DIA-006 — Engineering diagram](../diagrams/DIA-006.svg)
+
+<details>
+<summary>Mermaid source — DIA-006 (editable)</summary>
+
+```text
 stateDiagram-v2
   [*] --> Draft
   Draft --> Submitted: submit
@@ -63,9 +75,16 @@ stateDiagram-v2
   Closed --> [*]
   Cancelled --> [*]
 ```
+
+</details>
 هذا قالب service request لا مسار مفروض لكل خدمة. الحالة في المجال لا تسمح بتجاوز invariant أو تسوية مالية. عند إلغاء زيارة بعد دفع، تتبع إجراءات مالية/تشغيلية مستقلة.
 
-```mermaid
+![DIA-007 — Engineering diagram](../diagrams/DIA-007.svg)
+
+<details>
+<summary>Mermaid source — DIA-007 (editable)</summary>
+
+```text
 sequenceDiagram
   actor Customer
   participant Web
@@ -86,6 +105,8 @@ sequenceDiagram
     Commerce-->>Web: Order status
   end
 ```
+
+</details>
 التسلسل تصور منطقي؛ حدود المعاملة والتعويض عند فشل حفظ الطلب بعد الحجز أو فشل الدفع تُختبر. في modular monolith يفضل transaction محلية للكتابة المتزامنة التي تحفظ الثوابت إن أمكن عبر خدمات المجالات؛ الأحداث الخارجية بعد commit. لا تكرار عملية من webhook. طلب عرض سعر دون checkout لا يحجز أو يسجل دفعاً.
 
 ## أحداث وعقود مرشحة

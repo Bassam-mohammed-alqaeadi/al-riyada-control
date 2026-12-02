@@ -7,7 +7,12 @@
 علاقات المعاملات الأساسية علائقية، JSONB لامتدادات metadata المرنة مع تحقق نوعي في الخادم؛ القيم التي تحتاج filter/range/sort لها إسقاطات مفهرسة typed حسب قياس. لا تخزين المال والمخزون والحقوق الأساسية كـ JSON حر. لكل صف مملوك للأعمال organization_id؛ قيود UNIQUE مركبة/FK متوافقة مع النطاق عند الحاجة تمنع مرجعاً عابراً للمؤسسة، حتى إن كان id عاماً. لا اعتماد على FK منفرد لضمان العزل. معرفات UUID/ULID أو bigint تحسم بتجربة ADR؛ المخططات تستخدم uuid للتوضيح فقط. الزمن UTC وtimezone العرض حسب DOM-23. decimal/numeric مضبوط حسب عملة/وحدة، لا float للمال. الحقول التالية مختارة ولا تمثل DDL.
 
 ## ERD-01 المؤسسة والهوية والكتالوج
-```mermaid
+![DIA-010 — Engineering diagram](../diagrams/DIA-010.svg)
+
+<details>
+<summary>Mermaid source — DIA-010 (editable)</summary>
+
+```text
 erDiagram
   ORGANIZATIONS ||--o{ BRANCHES : has
   ORGANIZATIONS ||--o{ ROLE_ASSIGNMENTS : scopes
@@ -48,10 +53,17 @@ erDiagram
     string status
   }
 ```
+
+</details>
 Product/Service type versions تملكها مجالاتها وتربط schema_version من DOM-21؛ type capability لا يتغير في version منشور. التصنيف منفصل: categories، product_categories (M:N)، service_categories، service_category_links؛ attribute sets وfield definitions قابلة لإعادة الاستخدام عبر تعريفات versioned. سجل SKU واحد حتى المنتج البسيط عند حاجة بيع/مخزون؛ service غير مخزنية إلا عناصر منتجات مرتبطة.
 
 ## ERD-02 التهيئة وسير العمل
-```mermaid
+![DIA-011 — Engineering diagram](../diagrams/DIA-011.svg)
+
+<details>
+<summary>Mermaid source — DIA-011 (editable)</summary>
+
+```text
 erDiagram
   CONFIGURATION_SCOPES ||--o{ CONFIGURATION_RELEASES : has
   CONFIGURATION_SCOPES ||--o| ACTIVE_RELEASES : points
@@ -74,10 +86,17 @@ erDiagram
     uuid release_id FK
   }
 ```
+
+</details>
 active_release FK يضمن scope_id نفسه بالتركيب؛ compare-and-swap. configuration_scopes تستخدم kind + نطاق متحقق من registry، لا polymorphic id غير محكوم. release_items تحفظ references إلى نسخ غير قابلة للتعديل أو snapshots محددة النوع؛ workflow definitions إصدارات مستقلة قابلة لإعادة الاستخدام، الربط بين إصدار تهيئة وإصدار workflow عبر release_items ذات مرجع نوعي متحقق؛ لا FK مكرر في workflow_versions. يحدد النموذج المادي آلية سلامة هذا المرجع في M03. workflow instance يثبت النسخة، transition logs append-only. settings_definitions DOM-26، values ضمن release items DOM-21. audit_events وoutbox_events منفصلان.
 
 ## ERD-03 التجارة والعمليات والمخزون والمالية
-```mermaid
+![DIA-012 — Engineering diagram](../diagrams/DIA-012.svg)
+
+<details>
+<summary>Mermaid source — DIA-012 (editable)</summary>
+
+```text
 erDiagram
   CUSTOMERS ||--o{ COMMERCE_ORDERS : places
   CUSTOMERS ||--o{ QUOTES : requests
@@ -119,6 +138,8 @@ erDiagram
     decimal amount
   }
 ```
+
+</details>
 المخطط يوضح العلاقات الأساسية فقط: الطلبات والخدمات والعقود ترتبط بالفواتير عبر مصدر إصدار مضبوط النوع والنطاق (invoice_sources)، وليس FK اختياري متعدد بلا check. المبيعات من المتجر قد تربط sales_order واحداً عبر unique source reference فقط إذا احتاجت orchestration؛ لا مضاعفة الإيراد. sku/variant والاسم والسعر snapshot في السطر التاريخي، لا تغيير سعر الطلب بعد تحديث الكتالوج. مخزون حسب warehouse/location/SKU/batch/serial عند انطباقه؛ balance projection يعاد تسويته من movements؛ unique business operation key يمنع التكرار. الدفعات وallocations تدعم جزئياً وعدة فواتير ضمن عملة متوافقة. تحقق foreign keys وtransaction constraints. لا افتراض نظام محاسبي مكتمل.
 
 ## قاموس جداول مرشح للنواة
