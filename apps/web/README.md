@@ -5,3 +5,6 @@ Local: after this import run npm install once to resolve new design dependencies
 
 ## Admin scaffold
 Open http://localhost:3000/admin in development. Compact is default, the desktop header offers comfortable density and theme toggles, and mobile uses a 44px touch target. Search and sidebar navigate to actual scaffold routes; every unfinished section is explicitly marked not connected. Admin preview is not an authenticated production workspace. Root diagnostics and /design-system remain available. Run npm install once if the design dependency lock has not yet been regenerated, then lint, typecheck and build.
+
+## Layout lab
+Open /layout-lab in development to preview eight reusable layouts and local-only interactions. Admin pages now compose the same layout primitives. No API writes; no new dependencies. Check mobile, keyboard, light/dark, compact/comfortable and local build before accepting M01.

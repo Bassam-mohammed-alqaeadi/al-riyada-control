@@ -12,8 +12,8 @@ export function DashboardLayout({ summary, main, secondary }: { summary?: ReactN
 export function ResourceListLayout({ toolbar, children, footer }: { toolbar?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return <SurfaceCard className="workspace-table-card arc-stack">{toolbar}{children}{footer}</SurfaceCard>
 }
-export function MasterDetailLayout({ list, detail, mobileDetail = false }: { list: ReactNode; detail: ReactNode; mobileDetail?: boolean }) {
-  return <div className="arc-grid arc-master-detail" data-mobile-detail={mobileDetail}><SurfaceCard className="arc-pane arc-list-pane">{list}</SurfaceCard><SurfaceCard className="arc-pane arc-detail-pane">{detail}</SurfaceCard></div>
+export function MasterDetailLayout({ list, detail, mobileDetail }: { list: ReactNode; detail: ReactNode; mobileDetail?: boolean }) {
+  return <div className="arc-grid arc-master-detail" data-mobile-detail={mobileDetail === undefined ? undefined : String(mobileDetail)}><SurfaceCard className="arc-pane arc-list-pane">{list}</SurfaceCard><SurfaceCard className="arc-pane arc-detail-pane">{detail}</SurfaceCard></div>
 }
 export function RecordDetailsLayout({ summary, navigation, main, secondary }: { summary: ReactNode; navigation?: ReactNode; main: ReactNode; secondary?: ReactNode }) {
   return <div className="arc-stack"><SurfaceCard className="workspace-panel">{summary}</SurfaceCard>{navigation}<DashboardLayout main={main} secondary={secondary}/></div>
