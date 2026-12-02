@@ -26,7 +26,7 @@ export function parseFormDefinition(input:unknown):FormDefinition|null{
  return input as FormDefinition
 }
 export function validateValues(form:FormDefinition,values:FormValues):Record<string,string>{
- const errors:Record<string,string>={}
+ const errors:Record<string,string>=Object.create(null)
  const fields=form.sections.flatMap(s=>s.fields)
  for(const key of Object.keys(values))if(!fields.some(f=>f.key===key))errors[key]="حقل غير معرف"
  for(const f of fields){
@@ -37,7 +37,7 @@ export function validateValues(form:FormDefinition,values:FormValues):Record<str
   if(f.kind==="boolean"&&typeof v!=="boolean")errors[f.key]="قيمة منطقية مطلوبة"
   if(f.kind==="select"&&!f.options.some(o=>o.value===v))errors[f.key]="خيار غير مسموح"
  }
- return errors
+ return Object.fromEntries(Object.entries(errors))
 }
 export function initialValues(form:FormDefinition):FormValues{
  return Object.fromEntries(form.sections.flatMap(s=>s.fields.map(f=>[f.key,null as FieldValue])))

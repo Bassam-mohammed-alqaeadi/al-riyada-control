@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { DynamicViewPreview } from "./dynamic-view-preview"
 import { DynamicFormPreview } from "./dynamic-form-preview"
 import { Button } from "@/components/ui/button"
 import { Field } from "@/components/ui/field"
@@ -15,7 +16,7 @@ import { TableSkeleton } from "@/components/shared/loading-states"
 import { PageLayout, DashboardLayout, ResourceListLayout, MasterDetailLayout, RecordDetailsLayout, FormLayout, FormSection, SettingsLayout, StudioLayout, WizardLayout } from "@/components/patterns/page-layouts"
 import { CardGrid, BoardView, TimelineView } from "@/components/patterns/data-views"
 
-const patterns = [{value:"dashboard",label:"الرئيسية"},{value:"list",label:"السجلات"},{value:"split",label:"قائمة وتفاصيل"},{value:"details",label:"تفاصيل السجل"},{value:"form",label:"النموذج"},{value:"settings",label:"الإعدادات"},{value:"studio",label:"المحرر"},{value:"wizard",label:"الخطوات"},{value:"dynamic",label:"نموذج ديناميكي"}] as const
+const patterns = [{value:"dashboard",label:"الرئيسية"},{value:"list",label:"السجلات"},{value:"split",label:"قائمة وتفاصيل"},{value:"details",label:"تفاصيل السجل"},{value:"form",label:"النموذج"},{value:"settings",label:"الإعدادات"},{value:"studio",label:"المحرر"},{value:"wizard",label:"الخطوات"},{value:"dynamic",label:"نموذج ديناميكي"},{value:"dynamic-view",label:"عرض ديناميكي"}] as const
 type Pattern = typeof patterns[number]["value"]
 type RecordItem = { id: number; name: string; status: "مسودة" | "نشط" }
 const initial: RecordItem[] = [{id:1,name:"عنصر توضيحي 1",status:"نشط"},{id:2,name:"عنصر توضيحي 2",status:"مسودة"},{id:3,name:"عنصر توضيحي 3",status:"نشط"},{id:4,name:"عنصر توضيحي 4",status:"مسودة"}]
@@ -28,7 +29,7 @@ export function LayoutLab() {
   return <PageLayout title="مختبر تخطيطات الشاشات" description="تجربة أنماط توزيع المحتوى والتفاعلات باستخدام المكونات المعتمدة." context="أدوات التطوير">
     <ResultNotice tone="info" message="جميع السجلات في المختبر توضيحية؛ التغييرات في الذاكرة فقط ولا ترسل إلى Laravel."/>
     <Tabs value={pattern} items={patterns.map(p=>({...p}))} onChange={setPattern} label="تخطيطات الشاشات"/>
-    {pattern==="dynamic"?<DynamicFormPreview/>:<PatternPreview key={pattern} pattern={pattern}/>}
+    {pattern==="dynamic"?<DynamicFormPreview/>:pattern==="dynamic-view"?<DynamicViewPreview/>:<PatternPreview key={pattern} pattern={pattern}/>}
   </PageLayout>
 }
 function PatternPreview({pattern}: {pattern:Pattern}) {

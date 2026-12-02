@@ -47,3 +47,16 @@
 @media(prefers-reduced-motion:reduce){.app-shell .riyada-sidebar,.app-shell .riyada-workspace-main,.arc-profile-chevron,.arc-segment i{transition:none}.arc-motion-pop,.arc-motion-page{animation:none}}
 
 .pref-field{border:0;padding:0;min-width:0}.pref-field legend{font-weight:700;margin-bottom:10px}.pref-options{display:flex;flex-wrap:wrap;gap:8px}.pref-check{display:flex;align-items:center;gap:9px;min-height:44px}.app-shell[data-motion="reduced"] *, .app-shell[data-motion="reduced"] *::before,.app-shell[data-motion="reduced"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+/* Resolve chrome alignment and preserve mobile drawer visibility transition. */
+.app-shell[data-density] {--riyada-header-height:64px}
+.arc-reference-header .arc-quick-trigger {background:#0f1136;border-color:#0f1136;color:white}
+.dark-theme .arc-reference-header .arc-quick-trigger {background:#ee952b;border-color:#ee952b;color:#0f1136}
+.arc-profile-card {max-height:calc(100dvh - 82px);overflow:auto;overscroll-behavior:contain}
+.arc-profile-card a.arc-profile-row {display:flex;align-items:center;gap:8px;padding:8px;text-decoration:none;color:var(--foreground)}
+.arc-profile-trigger:hover,.arc-profile-trigger[aria-expanded="true"] {background:var(--header-hover-bg);border-radius:9px}
+.arc-avatar,.arc-segment,.arc-personal-settings {background:var(--riyada-chrome-active)}
+.arc-profile-card .arc-segment button[aria-pressed="true"] {background:transparent;color:var(--foreground)}
+.riyada-header-pop.arc-motion-pop,.riyada-search-results.arc-motion-pop {animation:arc-pop-in var(--arc-motion-pop) var(--arc-motion-ease) both}
+@media(max-width:700px){.app-shell .riyada-sidebar{transition:transform var(--arc-motion-shell) var(--arc-motion-ease),visibility var(--arc-motion-shell)}.arc-reference-header .arc-header-panel{position:fixed;inset-inline:10px;inset-block-start:66px;min-width:0;max-width:none;max-height:calc(100dvh - 78px);overflow:auto}}
+@media(prefers-reduced-motion:reduce){.app-shell .riyada-sidebar,.app-shell .riyada-workspace-main,.arc-profile-chevron,.arc-segment i{transition:none}.riyada-header-pop.arc-motion-pop,.riyada-search-results.arc-motion-pop,.arc-motion-page{animation:none}}
