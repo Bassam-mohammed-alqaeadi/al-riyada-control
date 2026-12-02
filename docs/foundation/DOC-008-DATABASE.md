@@ -58,7 +58,6 @@ erDiagram
   CONFIGURATION_RELEASES ||--o| ACTIVE_RELEASES : active
   CONFIGURATION_RELEASES ||--o{ RELEASE_ITEMS : includes
   CONFIGURATION_RELEASES ||--o{ CONFIGURATION_APPROVALS : reviewed
-  CONFIGURATION_RELEASES ||--o{ WORKFLOW_VERSIONS : pins
   WORKFLOW_DEFINITIONS ||--o{ WORKFLOW_VERSIONS : versions
   WORKFLOW_VERSIONS ||--o{ WORKFLOW_TRANSITIONS : defines
   WORKFLOW_VERSIONS ||--o{ WORKFLOW_INSTANCES : runs
@@ -75,7 +74,7 @@ erDiagram
     uuid release_id FK
   }
 ```
-active_release FK يضمن scope_id نفسه بالتركيب؛ compare-and-swap. configuration_scopes تستخدم kind + نطاق متحقق من registry، لا polymorphic id غير محكوم. release_items تحفظ references إلى نسخ غير قابلة للتعديل أو snapshots محددة النوع؛ workflow definitions إصدارات مستقلة قابلة لإعادة الاستخدام، الإصدار المنشور مرتبط بإصدار تهيئة بعلاقة مناسبة (إن احتاجت إعادة الاستخدام M:N عبر release_items بدلاً من FK مكرر؛ يحسم في M03). workflow instance يثبت النسخة، transition logs append-only. settings_definitions DOM-26، values ضمن release items DOM-21. audit_events وoutbox_events منفصلان.
+active_release FK يضمن scope_id نفسه بالتركيب؛ compare-and-swap. configuration_scopes تستخدم kind + نطاق متحقق من registry، لا polymorphic id غير محكوم. release_items تحفظ references إلى نسخ غير قابلة للتعديل أو snapshots محددة النوع؛ workflow definitions إصدارات مستقلة قابلة لإعادة الاستخدام، الربط بين إصدار تهيئة وإصدار workflow عبر release_items ذات مرجع نوعي متحقق؛ لا FK مكرر في workflow_versions. يحدد النموذج المادي آلية سلامة هذا المرجع في M03. workflow instance يثبت النسخة، transition logs append-only. settings_definitions DOM-26، values ضمن release items DOM-21. audit_events وoutbox_events منفصلان.
 
 ## ERD-03 التجارة والعمليات والمخزون والمالية
 ```mermaid
