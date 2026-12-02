@@ -2,7 +2,7 @@
 - الحالة: in-progress؛ هذا التقرير دليل عمل وليس إغلاقاً.
 - الفرع: feature/m01-bootstrap، مصدر النطاق [DOC-003](../foundation/DOC-003-SCOPE.md).
 - المعمارية المرشحة: تطبيق Laravel 12 واحد، Next.js 16.4.6/React 19، PostgreSQL. لا Redis أو Docker أو microservices. لا حزم UI قبل الحاجة.
-- المصدر الرسمي: https://laravel.com/docs/12.x/installation و https://nextjs.org/docs/app/getting-started/installation ؛ حزمة Next 16.4.6 موجودة في npm، لكن لم يتم resolve للـ peer dependencies في هذه البيئة.
+- المصدر الرسمي: https://laravel.com/docs/12.x/installation و https://nextjs.org/docs/app/getting-started/installation ؛ تم تثبيت Next 16.4.6 وReact 19.3.1 على Windows وفق تقرير 7285b03.
 
 ## مهام M01
 | ID | المخرج | الحالة |
@@ -28,8 +28,11 @@
 3. أنشئ قاعدة PostgreSQL محلية باسم al_riyada_control وحساباً غير superuser بصلاحيات القاعدة فقط عبر pgAdmin أو psql، بكلمة مرور محلية قوية. عدّل apps/api/.env بقيمك الخاصة؛ لا ترفع الملف أو كلمة المرور. لا تجرّب على قاعدة إنتاج. APP_KEY يولد مرة واحدة فقط.
 4. افتح طرفيتين: في apps/api شغّل php artisan serve --host=127.0.0.1 --port=8000، وفي apps/web شغّل npm run dev.
 5. من الجذر شغّل scripts/smoke-local.ps1. افتح http://localhost:3000 وشاهد حالة الاتصال؛ /api/v1/ready يتحقق من PostgreSQL دون تفاصيل.
-6. داخل apps/api: vendor/bin/phpunit (على Windows: vendor\bin\phpunit.bat)، composer check-platform-reqs؛ داخل apps/web: npm run lint، npm run typecheck، npm run build. أرسل النتائج دون أسرار. اختبارات readiness تستخدم mocks؛ smoke يختبر قاعدة حقيقية.
-7. راجع composer.lock وpackage-lock.json الناتجين وادفعهما ضمن فرع M01 بعد التحقق. بعد ذلك يستخدم composer install وnpm ci.
+6. داخل apps/api: php artisan test، composer check-platform-reqs؛ داخل apps/web: npm run lint، npm run typecheck، npm run build. أرسل النتائج دون أسرار. اختبارات readiness تستخدم mocks؛ smoke يختبر قاعدة حقيقية.
+7. ملفات القفل مودعة في 7285b03؛ استخدم composer install وnpm ci دون تحديث غير مقصود.
 
 ## قرارات تحتاج تحقق
 ADR-0002..0010 ما زالت مقترحة أو تحتاج تجارب M01. اعتماد baseline R1 ليس اعتماد كل حزمة أو سياسة أمن أو دفع. لا auth cookie عبر origins قبل حل CORS/CSRF في ADR-0006. الاتصال الأول server-side فقط. تشغيل localhost للتطوير، لا نشر إنتاج. CI بعد lockfiles؛ لا استهلاك Actions الآن.
+
+## تنظيم الهيكل ونظام التصميم — التحديث التالي
+تأكيد GitHub: 7285b03 موجود وملفا القفل قابلان للقراءة. سجل القفل Composer يحتوي 74 حزمة إنتاج و31 تطوير؛ npm lock يحتوي 400 مدخل (يشمل root/optional)، لا تساوي بالضرورة عدد الحزم المثبتة في تقرير Windows. نفذت أساس feature diagnostics وUI/shared/layout/brand وsemantic tokens، ونقلت النقل إلى lib/api. أضيف فحص /up إلى smoke فعلياً. ملفات القفل لم تتغير. شعار مصغر مشتق من الأصل متوفر؛ الأصل 400px يحتاج إيداعاً منفصلاً. لم تعد اختبارات Windows بعد هذه التغييرات؛ يلزم lint/typecheck/build، smoke، عرض 360/768/1440px، focus، فشل الخادم/DB. CI يحتاج تشغيل وفحص نتيجة، لا إغلاق M01 بعد.

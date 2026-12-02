@@ -31,3 +31,6 @@
 
 ## البدء المحلي — M01
 راجع [تقرير التأسيس البرمجي وتشغيل Windows](docs/implementation/M01-BOOTSTRAP.md). من جذر الفرع شغّل `./scripts/check-environment.ps1` ثم `./scripts/setup-local.ps1`. اضبط قاعدة PostgreSQL محلياً، وشغّل التطبيقين في طرفيتين ثم `./scripts/smoke-local.ps1`. لا ترفع `.env` أو `.env.local` أو كلمات المرور. تم التحقق من التشغيل المحلي على Windows وتوليد `composer.lock` و`package-lock.json` (بانتظار مراجعة المالك وإعداد CI). عقد API: [OpenAPI](contracts/openapi.yaml).
+
+## M01 source structure and design foundation
+See [API development](apps/api/README.md), [web development](apps/web/README.md), [brand reference](design/brand/README.md) and DOC-006/010. The root route now displays real liveness and database readiness, not a simulated dashboard. Windows setup previously passed at commit 7285b03; run local checks again after this update. No final public or admin screen yet.
