@@ -1,3 +1,24 @@
 <?php
 
-// Public website is served by the separate Next.js application.
+use App\Modules\Identity\Controllers\OrganizationController;
+use App\Modules\Identity\Controllers\ProfileController;
+use App\Modules\Identity\Controllers\SessionController;
+use App\Modules\Identity\Http\IdentityEnabled;
+use App\Modules\Identity\Http\RequireActiveSession;
+use Illuminate\Support\Facades\Route;
+
+// Native Laravel web session and CSRF middleware; same-origin integration only.
+Route::prefix('api/v1')->middleware([IdentityEnabled::class, 'throttle:60,1'])->group(function (): void {
+    Route::get('auth/csrf', [SessionController::class, 'csrf']);
+    Route::post('auth/login', [SessionController::class, 'login'])->middleware('throttle:10,1');
+    Route::middleware(RequireActiveSession::class)->group(function (): void {
+        Route::get('auth/me', [SessionController::class, 'me']);
+        Route::post('auth/logout', [SessionController::class, 'logout']);
+        Route::patch('profile/preferences', [ProfileController::class, 'updatePreferences']);
+        Route::post('profile/password', [ProfileController::class, 'changePassword'])->middleware('throttle:5,1');
+        Route::get('organization', [OrganizationController::class, 'show']);
+        Route::get('identity/users', [OrganizationController::class, 'users']);
+        Route::get('identity/roles', [OrganizationController::class, 'roles']);
+        Route::get('identity/audit', [OrganizationController::class, 'audit']);
+    });
+});

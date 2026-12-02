@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Modules\Identity\Controllers;
+
+use App\Modules\Identity\Services\Permissions;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+final class OrganizationController
+{
+    private function allowed(Request $request, Permissions $permissions, string $key): bool
+    {
+        return $permissions->allows($request->user('web'), $key);
+    }
+
+    private function denied(): JsonResponse
+    {
+        return response()->json(['error' => ['code' => 'FORBIDDEN', 'message' => 'Forbidden']], 403);
+    }
+
+    public function show(Request $request, Permissions $permissions): JsonResponse
+    {
+        if (!$this->allowed($request, $permissions, 'organization.profile.read')) {
+            return $this->denied();
+        }
+        $id = $request->user('web')->organization_id;
+        $org = DB::table('organizations')->where('id', $id)->first(['id', 'code', 'name', 'name_en', 'currency_code', 'timezone']);
+        $branches = DB::table('branches')->where('organization_id', $id)->where('active', true)->orderBy('id')->limit(100)->get(['id', 'code', 'name']);
+        return response()->json(['data' => ['organization' => $org, 'branches' => $branches]]);
+    }
+
+    public function users(Request $request, Permissions $permissions): JsonResponse
+    {
+        if (!$this->allowed($request, $permissions, 'identity.user.read')) {
+            return $this->denied();
+        }
+        $page = DB::table('users')->where('organization_id', $request->user('web')->organization_id)->orderBy('id')->paginate(25, ['id', 'name', 'email', 'active']);
+        return response()->json(['data' => $page->items(), 'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
+    }
+
+    public function roles(Request $request, Permissions $permissions): JsonResponse
+    {
+        if (!$this->allowed($request, $permissions, 'identity.role.read')) {
+            return $this->denied();
+        }
+        $page = DB::table('roles')->where('organization_id', $request->user('web')->organization_id)->orderBy('id')->paginate(25, ['id', 'key', 'name']);
+        return response()->json(['data' => $page->items(), 'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
+    }
+
+    public function audit(Request $request, Permissions $permissions): JsonResponse
+    {
+        if (!$this->allowed($request, $permissions, 'identity.audit.read')) {
+            return $this->denied();
+        }
+        $page = DB::table('audit_events')->where('organization_id', $request->user('web')->organization_id)->orderByDesc('id')->paginate(25, ['id', 'actor_id', 'action', 'occurred_at', 'correlation_id']);
+        return response()->json(['data' => $page->items(), 'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
+    }
+}
