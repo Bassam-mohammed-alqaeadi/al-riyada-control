@@ -102,4 +102,31 @@ final class IdentityTest extends TestCase
         $this->asSession($user->fresh())->postJson('/api/v1/auth/logout')->assertOk();
         $this->assertGuest('web');
     }
+    public function test_disabled_accounts_and_organizations_cannot_continue(): void
+    {
+        $user = $this->user('inactive', true);
+        $user->active = false;
+        $user->save();
+        $this->asSession($user)->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $user->active = true;
+        $user->save();
+        DB::table('organizations')->where('id', $user->organization_id)->update(['active' => false]);
+        $this->asSession($user)->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_database_rejects_cross_organization_role_assignment(): void
+    {
+        $a = $this->user('grant_a', true);
+        $b = $this->user('grant_b');
+        $role = DB::table('roles')->where('organization_id', $a->organization_id)->value('id');
+        // Nested transaction creates a PostgreSQL savepoint for the expected constraint failure.
+        try {
+            DB::transaction(fn () => DB::table('role_assignments')->insert([
+                'organization_id' => $b->organization_id, 'user_id' => $b->id, 'role_id' => $role,
+            ]));
+            $this->fail('Cross-organization grant was accepted.');
+        } catch (\Illuminate\Database\QueryException $exception) {
+            $this->assertSame('23503', (string) $exception->getCode());
+        }
+    }
 }

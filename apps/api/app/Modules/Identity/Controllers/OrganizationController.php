@@ -35,6 +35,7 @@ final class OrganizationController
         if (!$this->allowed($request, $permissions, 'identity.user.read')) {
             return $this->denied();
         }
+        $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:10000']]);
         $page = DB::table('users')->where('organization_id', $request->user('web')->organization_id)->orderBy('id')->paginate(25, ['id', 'name', 'email', 'active']);
         return response()->json(['data' => $page->items(), 'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
     }
@@ -44,6 +45,7 @@ final class OrganizationController
         if (!$this->allowed($request, $permissions, 'identity.role.read')) {
             return $this->denied();
         }
+        $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:10000']]);
         $page = DB::table('roles')->where('organization_id', $request->user('web')->organization_id)->orderBy('id')->paginate(25, ['id', 'key', 'name']);
         return response()->json(['data' => $page->items(), 'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
     }
@@ -53,6 +55,7 @@ final class OrganizationController
         if (!$this->allowed($request, $permissions, 'identity.audit.read')) {
             return $this->denied();
         }
+        $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:10000']]);
         $page = DB::table('audit_events')->where('organization_id', $request->user('web')->organization_id)->orderByDesc('id')->paginate(25, ['id', 'actor_id', 'action', 'occurred_at', 'correlation_id']);
         return response()->json(['data' => $page->items(), 'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
     }

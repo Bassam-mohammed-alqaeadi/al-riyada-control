@@ -37,8 +37,269 @@ paths:
                 $ref: '#/components/schemas/Unavailable'
         '429':
           description: Rate limit
+  /auth/csrf:
+    get:
+      operationId: getIdentityCsrf
+      summary: Initialize local pilot session and obtain CSRF token
+      responses:
+        '200':
+          description: CSRF token; session cookie set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfResponse'
+        '404':
+          description: Pilot disabled
+        '429':
+          description: Rate limit
+  /auth/login:
+    post:
+      operationId: loginIdentity
+      summary: Authenticate staff and rotate session; requires CSRF
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email, maxLength: 254}
+                password: {type: string, format: password, maxLength: 72}
+      responses:
+        '200':
+          description: Authenticated session and renewed CSRF token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfResponse'
+        '401':
+          description: Invalid credentials
+        '404':
+          description: Pilot disabled
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Validation error
+        '429':
+          description: Rate limit
+  /auth/me:
+    get:
+      operationId: getIdentityProfile
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: Own profile and effective permissions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [id, name, email, organization_id, permissions, preferences]
+                    properties:
+                      id: {type: string}
+                      name: {type: string}
+                      email: {type: string, format: email}
+                      organization_id: {type: string}
+                      permissions: {type: array, items: {type: string}}
+                      preferences:
+                        allOf:
+                          - $ref: '#/components/schemas/IdentityPreferences'
+                        nullable: true
+        '401':
+          description: Missing or stale session
+        '404':
+          description: Pilot disabled
+  /auth/logout:
+    post:
+      operationId: logoutIdentity
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '200':
+          description: Session invalidated
+        '401':
+          description: Missing or stale session
+        '404':
+          description: Pilot disabled
+        '419':
+          description: Invalid CSRF token
+  /profile/preferences:
+    patch:
+      operationId: updateIdentityPreferences
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [preferences]
+              properties:
+                preferences:
+                  $ref: '#/components/schemas/IdentityPreferences'
+      responses:
+        '200':
+          description: Own preferences saved
+        '401':
+          description: Missing or stale session
+        '404':
+          description: Pilot disabled
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Validation error
+  /profile/password:
+    post:
+      operationId: changeIdentityPassword
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, password, password_confirmation]
+              properties:
+                current_password: {type: string, format: password, maxLength: 72}
+                password: {type: string, format: password, minLength: 12, maxLength: 72}
+                password_confirmation: {type: string, format: password}
+      responses:
+        '200':
+          description: Password changed, other sessions invalidated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfResponse'
+        '401':
+          description: Missing or stale session
+        '404':
+          description: Pilot disabled
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Validation or current password error
+        '429':
+          description: Rate limit
+  /organization:
+    get:
+      operationId: getIdentityOrganization
+      security: [{sessionCookie: []}]
+      description: Requires organization.profile.read; scope derived from authenticated account
+      responses:
+        '200':
+          description: Company and up to 100 active branches
+        '401':
+          description: Missing or stale session
+        '403':
+          description: Permission denied
+        '404':
+          description: Pilot disabled
+  /identity/users:
+    get:
+      operationId: listIdentityUsers
+      security: [{sessionCookie: []}]
+      description: Requires identity.user.read; organization derived from authenticated account
+      parameters:
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 10000, default: 1}
+      responses:
+        '200':
+          description: Scoped page of up to 25 rows
+        '401':
+          description: Missing or stale session
+        '403':
+          description: Permission denied
+        '404':
+          description: Pilot disabled
+        '422':
+          description: Invalid page
+  /identity/roles:
+    get:
+      operationId: listIdentityRoles
+      security: [{sessionCookie: []}]
+      description: Requires identity.role.read; organization derived from authenticated account
+      parameters:
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 10000, default: 1}
+      responses:
+        '200':
+          description: Scoped page of up to 25 rows
+        '401':
+          description: Missing or stale session
+        '403':
+          description: Permission denied
+        '404':
+          description: Pilot disabled
+        '422':
+          description: Invalid page
+  /identity/audit:
+    get:
+      operationId: listIdentityAudit
+      security: [{sessionCookie: []}]
+      description: Requires identity.audit.read; organization derived from authenticated account
+      parameters:
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 10000, default: 1}
+      responses:
+        '200':
+          description: Scoped page of up to 25 rows
+        '401':
+          description: Missing or stale session
+        '403':
+          description: Permission denied
+        '404':
+          description: Pilot disabled
+        '422':
+          description: Invalid page
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: al_riyada_control_session
+      description: Laravel session cookie; actual name configurable via SESSION_COOKIE
+  parameters:
+    CsrfHeader:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema: {type: string}
   schemas:
+    CsrfResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [csrf_token]
+          properties:
+            csrf_token: {type: string}
+    IdentityPreferences:
+      type: object
+      additionalProperties: false
+      required: [theme, density, motion, sidebarCollapsed, searchHistory, searchSuggestions]
+      properties:
+        theme: {type: string, enum: [light, dark, system]}
+        density: {type: string, enum: [compact, comfortable]}
+        motion: {type: string, enum: [system, reduced]}
+        sidebarCollapsed: {type: boolean}
+        searchHistory: {type: boolean}
+        searchSuggestions: {type: boolean}
+
     Health:
       type: object
       required: [data]
