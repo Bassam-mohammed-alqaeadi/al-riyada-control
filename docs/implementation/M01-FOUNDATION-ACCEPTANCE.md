@@ -18,3 +18,6 @@ Status: in progress; no closure or production readiness claim.
 8. Review against GOV-04 feature completeness; owner accepts scope and evidence. No automatic close.
 ## Blockers
 Connector does not provide installed Next.js docs or runtime; local Windows dependency installation and actual browser/build evidence needed. Earlier design import changed package.json dependencies; package-lock synchronization must be verified locally. No database migrations or auth in this tranche.
+
+## Windows owner evidence — 4283f00 and lockfile correction
+Owner console: npm install audited 542 packages, reported zero vulnerabilities; foundation 7/7; TypeScript passed; production build completed. ESLint failed (9 errors, 1 warning): workspace search synchronous effect state, select-menu render-time refs and unsupported button aria-invalid. Corrective change uses focus event and derived responsive visibility, resolves portal host in click handler and uses data-invalid/aria-describedby for button. No lint suppression. Re-run all checks on corrective commit; no claim of success yet. Dev 500 errors previously referenced missing generated .next/dev files; stop development server before deleting .next or building, then restart. Owner committed synchronized lockfile at 3ed500b; root dependency declarations now match package.json. Clean npm ci and CI evidence remain required.

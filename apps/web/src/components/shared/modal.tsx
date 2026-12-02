@@ -57,7 +57,7 @@ export function FormModal({ children, onSubmit, confirmLabel = "حفظ", busyLab
   const wasBusy = useRef(false)
   useEffect(() => {
     if (wasBusy.current && !busy && !result) {
-      const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+      const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')
       invalid?.focus({ preventScroll: true })
       invalid?.scrollIntoView({ block: "nearest" })
     }

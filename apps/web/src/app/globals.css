@@ -883,7 +883,7 @@ html:has(.riyada-workspace-main) { overflow: hidden; scrollbar-gutter: auto; }
 .shared-password-toggle:hover { background:var(--surface-muted);color:var(--foreground); }
 .shared-select-field { position:relative;min-width:0; }
 .shared-select-field.filter-menu>.filter-select { width:100%;min-width:0;max-width:none;height:42px;padding-inline:12px; }
-.shared-select-field .filter-select[aria-invalid="true"] { border-color:var(--red); }
+.shared-select-field .filter-select[data-invalid="true"] { border-color:var(--red); }
 .shared-select-field .filter-select:disabled { opacity:.55;cursor:not-allowed; }
 .shared-select-validation { position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:0;bottom:0; }
 @media(max-width:700px) { .shared-tabs { gap:6px; } .shared-tabs .ui-button { flex:0 1 auto; } .shared-pagination { gap:5px; } }
@@ -1005,7 +1005,7 @@ html:has(.riyada-workspace-main) { overflow: hidden; scrollbar-gutter: auto; }
 .shared-password-field .shared-password-toggle { color:var(--muted-ink); }
 .shared-password-field .shared-password-toggle:disabled { cursor:not-allowed; opacity:.5; }
 .shared-select-field .filter-select strong { flex:1; text-align:start; }
-.shared-select-field .filter-select[aria-invalid="true"] { box-shadow:0 0 0 1px color-mix(in srgb,var(--red) 24%,transparent); }
+.shared-select-field .filter-select[data-invalid="true"] { box-shadow:0 0 0 1px color-mix(in srgb,var(--red) 24%,transparent); }
 .shared-select-validation { clip-path:inset(50%); }
 .shared-select-validation:focus { outline:0; }
 .shared-select-field .filter-select:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }

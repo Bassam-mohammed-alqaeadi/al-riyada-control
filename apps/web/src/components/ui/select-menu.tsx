@@ -15,6 +15,7 @@ export function SelectMenu({ label, value, options, onChange, disabled=false, fi
   const message=error||localError
   const triggerRef=useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
+  const [portalHost,setPortalHost]=useState<Element|null>(null)
   const [search, setSearch] = useState("")
   const [recentSearches, setRecentSearches] = useState<string[]>([])
   const [recentSearchesOpen, setRecentSearchesOpen] = useState(false)
@@ -145,16 +146,16 @@ export function SelectMenu({ label, value, options, onChange, disabled=false, fi
   return <div className={field?"filter-menu shared-select-field ui-field":"filter-menu"} ref={containerRef}>
     {field&&<label htmlFor={id}>{label}</label>}
     {field&&required&&<select className="shared-select-validation" tabIndex={-1} aria-hidden="true" required disabled={disabled} value={selected?.value??""} onChange={()=>{}} onInvalid={e=>{e.preventDefault();setLocalError("هذا الحقل مطلوب.");triggerRef.current?.focus()}}><option value=""/>{choices.filter(o=>o.value!=="").map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>}
-    <button ref={triggerRef} id={id} type="button" className="filter-select" disabled={disabled} aria-label={label} aria-invalid={!!message} aria-describedby={message?id+"-error":undefined} aria-haspopup="listbox" aria-expanded={open&&!disabled} onClick={() => { setPopoverStyle({ visibility: "hidden" }); setOpen(!open); setSearch(""); setRecentSearchesOpen(false) }}>
+    <button ref={triggerRef} id={id} type="button" className="filter-select" disabled={disabled} aria-label={label} data-invalid={!!message} aria-describedby={message?id+"-error":undefined} aria-haspopup="listbox" aria-expanded={open&&!disabled} onClick={() => { if(!open)setPortalHost(containerRef.current?.closest("dialog[open]") ?? containerRef.current?.closest(".app-shell") ?? document.body); setPopoverStyle({ visibility: "hidden" }); setOpen(!open); setSearch(""); setRecentSearchesOpen(false) }}>
       {!field&&<span>{label}</span>}<strong>{selected?.label??(value||placeholder)}</strong><ChevronDown size={13} />
     </button>
-    {open && !disabled && createPortal(<div ref={popoverRef} className="popover filter-pop" style={popoverStyle} dir="rtl">
+    {open && !disabled && portalHost && createPortal(<div ref={popoverRef} className="popover filter-pop" style={popoverStyle} dir="rtl">
       {searchable && <label className="dropdown-search"><Search size={14} /><Input autoComplete="off" value={search} onFocus={() => setRecentSearchesOpen(true)} onChange={(event) => { setSearch(event.target.value); setRecentSearchesOpen(true) }} onKeyDown={(event) => { if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return; event.preventDefault(); saveOptionSearch(search); setRecentSearchesOpen(false) }} placeholder={`ابحث في ${label}`} aria-label={`ابحث في ${label}`} /></label>}
       {searchable && recentSearchesOpen && recentSearches.length > 0 && <div className="dropdown-history" role="listbox" aria-label="عمليات البحث السابقة">{recentSearches.filter((item) => item.toLocaleLowerCase("ar").includes(search.trim().toLocaleLowerCase("ar"))).map((item) => <button type="button" role="option" aria-selected={false} key={item} className="dropdown-history-option" onMouseDown={(event) => event.preventDefault()} onClick={() => { setSearch(item); setRecentSearchesOpen(false) }}><Search size={13} /><span>{item}</span></button>)}</div>}
       <div className="dropdown-options" role="listbox" aria-label={label}>
         {visibleOptions.length ? visibleOptions.map((option) => <button type="button" role="option" aria-selected={value === option.value} key={option.value} className={value === option.value ? "dropdown-option selected" : "dropdown-option"} onClick={() => { if (searchable) saveOptionSearch(search); onChange(option.value); setLocalError(""); setOpen(false); setSearch(""); setRecentSearchesOpen(false); triggerRef.current?.focus({ preventScroll: true }) }}>{option.label}{value === option.value && <Check size={14} />}</button>) : <span className="dropdown-empty">لا توجد نتائج</span>}
       </div>
-    </div>, containerRef.current?.closest("dialog[open]") ?? containerRef.current?.closest(".app-shell") ?? document.body)}
+    </div>, portalHost)}
     {message&&<FieldError id={id+"-error"} message={message}/>}
   </div>
 }
