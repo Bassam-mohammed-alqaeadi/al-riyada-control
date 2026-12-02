@@ -82,6 +82,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm run test:foundation
           npm run test:contract
+          npm run test:identity
           npm run lint
           npm run typecheck
           npm run build
