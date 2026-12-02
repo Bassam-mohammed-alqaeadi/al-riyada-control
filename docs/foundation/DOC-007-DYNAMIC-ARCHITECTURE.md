@@ -82,5 +82,58 @@ sequenceDiagram
 ## قواعد وأحداث
 AST نوعي AND/OR/NOT/comparisons على مصادر مسجلة، لا expressions قابلة لتنفيذ كود، حدود عمق وعدد وتعقيد بعد baseline. يحسم priority ثم tie-break ثابت؛ ارفض تعارضاً غير قابل للحسم. action handler يفحص policy وinvariants، يدعم idempotency/retry/correlation؛ حد recursion ودورات events. موافقات بشرية للأثر المالي/الأمني/النشر الحساس. سجل التفسير دون بيانات زائدة.
 
+## مخطط الفئات والعقود المقترحة (DIA-018)
+```mermaid
+classDiagram
+  class SchemaRegistry {
+    <<interface>>
+    +findVersion(schemaVersionId)
+  }
+  class SchemaVersion {
+    +id
+    +version
+    +contentHash
+  }
+  class FieldDefinition {
+    +key
+    +type
+    +constraints
+  }
+  class FieldTypeHandler {
+    <<interface>>
+    +validate(value, definition)
+    +normalize(value, definition)
+  }
+  class RecordValidator {
+    +validate(schemaVersionId, data, context)
+  }
+  class SettingsResolver {
+    +resolve(key, context, releaseId)
+  }
+  class ConfigurationRelease {
+    +id
+    +scopeId
+    +version
+    +contentHash
+  }
+  class CapabilityRegistry {
+    <<interface>>
+    +getHandler(capabilityKey)
+  }
+  class PolicyEvaluator {
+    <<interface>>
+    +authorize(actor, action, resource)
+  }
+  SchemaRegistry --> SchemaVersion
+  SchemaVersion "1" *-- "*" FieldDefinition
+  RecordValidator --> SchemaRegistry
+  RecordValidator --> FieldTypeHandler
+  RecordValidator --> PolicyEvaluator
+  SettingsResolver --> ConfigurationRelease
+  SettingsResolver --> PolicyEvaluator
+  CapabilityRegistry --> FieldTypeHandler
+```
+هذا UML-style class diagram للعقود المنطقية وليس أسماء PHP ملزمة أو كوداً موجوداً. يوضح الاستبدال والاختبار عبر interfaces، لا يفرض inheritance أو طبقات إضافية على CRUD. تعاد مراجعة signatures وملكية capability registry (DOM-26) عند M03.
+
 ## مراحل التعميم
 M03 schema/settings + إصدار واحد؛ M04 typed renderer مشترك؛ M05 rule/workflow مع شريحة منتج/خدمة؛ M07 studio وإدارة التبعيات؛ M08 اختبار نوعين مختلفين فعلياً في القوالب الاصطناعية. لا تعميم كل شيء قبل اختبار عقدين مختلفين. DYN-001..017 في DOC-019؛ اختبار server bypass، schema migration، permission leakage، invalid publish، rollback، concurrent publication، disabled dependency، incompatible import. لا ادعاء تحقق حتى تنفيذ الاختبارات.
