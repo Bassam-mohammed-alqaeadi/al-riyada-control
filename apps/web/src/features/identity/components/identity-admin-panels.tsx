@@ -66,7 +66,8 @@ function CompanyForm({company,onExpired,onSaved}:{company:Company;onExpired:Expi
 }
 export function CompanyPanel({profile,onExpired}:Props){
   const {state,reload}=useResource<{organization:Company;branches:Branch[]}>("organization")
-  return <LoadState state={state} reload={reload} onExpired={onExpired}>{({organization:c,branches})=><div className="identity-grid"><SurfaceCard className="identity-card"><h2>{c.name}</h2><dl className="identity-form">{[["الاسم الإنجليزي",c.name_en],["الرمز",c.code],["البريد",c.email],["الهاتف",c.phone],["العنوان",c.address],["العملة",c.currency_code],["المنطقة الزمنية",c.timezone]].map(([key,value])=><div key={key}><dt className="identity-note">{key}</dt><dd className="identity-cell">{value||"غير محدد"}</dd></div>)}</dl><p className="identity-note mt-3">الفروع النشطة المعروضة: {branches.length} (حتى 100)</p></SurfaceCard>{profile.permissions.includes("organization.profile.update")&&<CompanyForm key={JSON.stringify(c)} company={c} onExpired={onExpired} onSaved={reload}/>}</div>}</LoadState>
+  const [saved,setSaved]=useState(false)
+  return <div className="identity-form">{saved&&<ResultNotice tone="success" message="تم تحديث بيانات الشركة." onDismiss={()=>setSaved(false)}/>}<LoadState state={state} reload={reload} onExpired={onExpired}>{({organization:c,branches})=><div className="identity-grid"><SurfaceCard className="identity-card"><h2>{c.name}</h2><dl className="identity-form">{[["الاسم الإنجليزي",c.name_en],["الرمز",c.code],["البريد",c.email],["الهاتف",c.phone],["العنوان",c.address],["العملة",c.currency_code],["المنطقة الزمنية",c.timezone]].map(([key,value])=><div key={key}><dt className="identity-note">{key}</dt><dd className="identity-cell">{value||"غير محدد"}</dd></div>)}</dl><p className="identity-note mt-3">الفروع النشطة المعروضة: {branches.length} (حتى 100)</p></SurfaceCard>{profile.permissions.includes("organization.profile.update")&&<CompanyForm key={JSON.stringify(c)} company={c} onExpired={onExpired} onSaved={()=>{setSaved(true);reload()}}/>}</div>}</LoadState></div>
 }
 
 function Pager({meta,onPage}:{meta?:PageMeta;onPage:(p:number)=>void}){
@@ -77,11 +78,12 @@ function ListPanel<T>({path,title,onExpired,columns,renderRow,filter,editor,canE
   const [page,setPage]=useState(1)
   const [query,setQuery]=useState("")
   const [editing,setEditing]=useState<T|null|undefined>(undefined)
+  const [saved,setSaved]=useState(false)
   const {state,reload}=useResource<T[]>(path,page)
   function changePage(next:number){setEditing(undefined);setQuery("");setPage(next)}
-  function done(){setEditing(undefined);reload()}
+  function done(){setEditing(undefined);setSaved(true);reload()}
   return <div className={editing!==undefined?"identity-grid":"identity-form"}>
-    <SurfaceCard className="identity-card"><div className="identity-toolbar"><h2>{title}</h2>{canEdit&&<Button onClick={()=>setEditing(null)}>إضافة جديد</Button>}<Button variant="outline" onClick={reload}>تحديث</Button></div>
+    <SurfaceCard className="identity-card">{saved&&<ResultNotice tone="success" message="تم حفظ العملية." onDismiss={()=>setSaved(false)}/>}<div className="identity-toolbar"><h2>{title}</h2>{canEdit&&<Button onClick={()=>setEditing(null)}>إضافة جديد</Button>}<Button variant="outline" onClick={reload}>تحديث</Button></div>
     <Input aria-label="بحث في الصفحة الحالية" value={query} onChange={e=>setQuery(e.target.value)} placeholder="بحث في الصفحة الحالية…"/>
     <LoadState state={state} reload={reload} onExpired={onExpired}>{(rows,meta)=><><DataTable label={title}><thead><tr>{columns.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{rows.filter(row=>filter(row,query.trim().toLowerCase())).map(row=>renderRow(row,()=>{if(canEdit)setEditing(row)}))}{!rows.some(row=>filter(row,query.trim().toLowerCase()))&&<tr><td colSpan={columns.length}>لا توجد نتائج في هذه الصفحة.</td></tr>}</tbody></DataTable><Pager meta={meta} onPage={changePage}/></>}</LoadState>
     </SurfaceCard>{editing!==undefined&&canEdit&&editor&&<div className="identity-form"><Button variant="outline" onClick={()=>setEditing(undefined)}>إغلاق النموذج</Button>{editor(editing,done)}</div>}
