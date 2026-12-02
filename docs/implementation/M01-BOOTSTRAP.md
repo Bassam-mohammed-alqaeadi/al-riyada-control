@@ -7,15 +7,20 @@
 ## مهام M01
 | ID | المخرج | الحالة |
 |---|---|---|
-| TASK-M01-001 | تحقق Windows والإصدارات وامتدادات PHP وDB | blocked: جهاز المالك مطلوب |
-| TASK-M01-002 | ملفات Laravel وReact/Next.js الأولية وبيئة آمنة | implemented: مصادر فقط |
-| TASK-M01-003 | OpenAPI لعمليتي health/ready واختبارات أولية | implemented: غير مشغلة |
-| TASK-M01-004 | تثبيت الاعتماديات وlockfiles والتحقق من التوافق | blocked: اتصال وأدوات |
-| TASK-M01-005 | إعداد قاعدة محلية محدودة الصلاحية وتجربة التكامل | planned |
-| TASK-M01-006 | lint/typecheck/build/test وCI أولي وأتمتة المخططات | planned |
+| TASK-M01-001 | تحقق Windows والإصدارات وامتدادات PHP وDB | verified: Windows checked |
+| TASK-M01-002 | ملفات Laravel وReact/Next.js الأولية وبيئة آمنة | verified: local env ready |
+| TASK-M01-003 | OpenAPI لعمليتي health/ready واختبارات أولية | verified: 3/3 tests pass |
+| TASK-M01-004 | تثبيت الاعتماديات وlockfiles والتحقق من التوافق | verified: vendor, node_modules & lockfiles generated |
+| TASK-M01-005 | إعداد قاعدة محلية محدودة الصلاحية وتجربة التكامل | verified: al_riyada_app & smoke-local passed |
+| TASK-M01-006 | lint/typecheck/build/test وCI أولي وأتمتة المخططات | in-progress: local checks pass, CI pending |
 
-## الأدلة والقيود
-تم فحص بيئة العمل المتاحة: Linux؛ PHP 8.4.24، Node 22.16.0، npm 10.9.2؛ composer وpsql غير موجودين، وفشل DNS إلى registry.npmjs.org. ليست بيئة Windows المبلغ عنها. لم يتم تثبيت vendor/node_modules أو توليد lockfiles أو تشغيل Laravel/Next/DB أو CI. مصادر التهيئة ليست تطبيقاً مختبراً. لا migrations أعمال في M01؛ مخطط مادي للنواة قبل M02، وتفاصيل metadata قبل M03. لا Auth أو CMS أو منتجات فعلية بعد. اختبار readiness المبدئي يختبر الاتصال فقط وليس بنية DB.
+## الأدلة والقيود (تحقق Windows — 2026-12-02)
+- تم تشغيل `scripts/check-environment.ps1` بنجاح على Windows (PHP 8.5.0، Composer 2.9.2، Node v22.23.2، npm 12.0.2، PostgreSQL 16.4، Git 2.51.0).
+- **Laravel (`apps/api`)**: تم تثبيت الاعتماديات (`laravel/framework v12.75.0`) وتوليد `composer.lock` و`.env` و`APP_KEY`. نجح `composer validate --strict`، و`composer check-platform-reqs`، و`php artisan about`، و`php artisan db:show`، و`php artisan route:list`، و`php artisan test` (`3 passed, 9 assertions`). ملاحظة: تشغيل `vendor\bin\phpunit.bat` غير متوفر في حزمة Windows؛ يُستخدم `php artisan test`.
+- **PostgreSQL**: تم إنشاء الدور محدود الصلاحيات `al_riyada_app` وقاعدتي `al_riyada_control` و`al_riyada_control_test` بترميز `UTF8`.
+- **Next.js (`apps/web`)**: تم تثبيت 346 حزمة (`0 vulnerabilities`) وتوليد `package-lock.json` و`.env.local` (كما أنشأ `next dev` ملف `apps/web/AGENTS.md` تلقائياً). نجح `npm run lint` و`npm run typecheck` و`npm run build` (Next.js 16.4.6 Turbopack).
+- **التشغيل والتكامل (`smoke-local.ps1`)**: نجح `GET /up` (`200`)، و`GET /api/v1/health` (`{"data":{"status":"ok"}}`)، و`GET /api/v1/ready` (`{"data":{"status":"ready"}}`)، و`http://localhost:3000` (`data-connected="true"`، وحالة `data-connected="false"` عند إيقاف Laravel). لم يُتح فحص الواجهة عبر أداة المتصفح التلقائية بسبب تعطيل أدوات التنقل في `chrome_devtools` ضمن هذه الجلسة؛ تم التحقق عبر HTTP/HTML.
+- لا migrations أعمال في M01؛ مخطط مادي للنواة قبل M02، وتفاصيل metadata قبل M03. لا Auth أو CMS أو منتجات فعلية بعد. المعلم M01 يبقى `in-progress` لحين مراجعة المالك وإعداد CI.
 
 ## تشغيل Windows من الفرع
 1. افتح PowerShell في جذر المستودع بعد جلب الفرع.
