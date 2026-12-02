@@ -1,0 +1,86 @@
+# DOC-007 — Dynamic Architecture | هندسة الديناميكية
+- الإصدار: 0.1.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: المعماري
+- [GOV-06](../governance/CONFIGURATION-GOVERNANCE.md) مرجع السياسة؛ [DOC-008](DOC-008-DATABASE.md) مرجع التخزين.
+- لا محرك منفذ؛ الأسماء capabilities مشتركة لا تعني 16 خدمات مستقلة.
+
+## سجل المحركات
+| Engine | المالك | عقد التهيئة أو المخرجات |
+|---|---|---|
+| Entity Builder | DOM-21 | entity_definition + allowed capabilities |
+| Schema Builder | DOM-21 | schema_version + field definitions |
+| Attribute Builder | DOM-21 | attribute/attribute sets وقيود |
+| Form Builder | DOM-21 | layout + typed fields + visibility/validation |
+| Workflow Builder | DOM-20 | states/transitions/guards/actions |
+| Rule Builder | DOM-20 | typed predicate AST + registered action |
+| Page Builder | DOM-14 | versioned page blocks + allowed components |
+| View Builder | DOM-21 | table/card/calendar/kanban + allowed fields |
+| Dashboard Builder | DOM-19 | widgets + report references |
+| Report Builder | DOM-19 | approved query source + filters/aggregation |
+| Template Builder | DOM-18 | document template; notification content DOM-25 |
+| Navigation Builder | DOM-14 | menu tree + visibility; access enforced by DOM-24 |
+| Automation Builder | DOM-20 | trigger/rule/action + execution policy |
+| Permission Builder | DOM-24 | role/grants/scope/field policy |
+| Theme Builder | DOM-22 | validated tokens/component variants |
+| Configuration Manager | DOM-21 | draft/version/release/active pointer + import/export |
+
+## نموذج metadata مرشح
+تعريف ثابت key/id منفصل عن label المترجم؛ field_type enum مسجل (text, integer, decimal, boolean, date, datetime, enum, multi_enum, measurement, asset_ref, relation_ref)، validation، required، cardinality، constraints، default، scope، permission_ref، visibility expression، search/filter/sort capabilities، options، migration policy. وحدات القياس DOM-23. نوع البيانات لا يتبدل في نسخة منشورة؛ تغيير غير متوافق إصدار جديد وتحويل مدروس. لا حقول تضيف صلاحيات فعلية بمجرد الظهور. العلاقات المخصصة إلى نوع مرخص، نطاق واحد افتراضياً، تحقق عدم الازدواج والدورات عند اللزوم.
+
+```mermaid
+flowchart LR
+  ST["Platform Studio"] --> REG["Definition Registry"]
+  REG --> VALID["Schema / Policy Validator"]
+  VALID --> IMP["Impact analysis / simulation"]
+  IMP --> REV["Approval"]
+  REV --> REL["Immutable release"]
+  REL --> PTR["Active release pointer"]
+  PTR --> API["Laravel typed runtime"]
+  API --> FORM["React renderer"]
+  API --> RULE["Rules / workflow runtime"]
+  API --> STORE[("Relational data + typed extensions")]
+```
+
+## عقد العرض (مثال)
+    schema_key: equipment
+    schema_version: 1
+    fields:
+      - key: warranty_months
+        type: integer
+        required: true
+        constraints: { min: 0 }
+        filterable: true
+      - key: manufacturer
+        type: text
+        required: true
+    capabilities: [inventory, variants, quotation]
+هذا مثال صيغة وليس بيانات شركة أو schema نهائي. React يرسم عبر registry محلي من component keys معتمدة؛ لا eval أو HTML/JS عشوائي، renderer مجهول النوع يعرض خطأ آمناً؛ API يتحقق من schema/version والحقول والحقوق ونطاقها. العميل لا يقرر publish eligibility أو السعر أو المخزون.
+
+## حل الإعدادات
+تعريف المفتاح في DOM-26 يحدد type/default/allowed scopes/precedence/validators/sensitive flag/cache policy. قيم التهيئة ذات إصدار في DOM-21؛ active release scoped. resolve(key, authenticated_context, release_id): تحقق النطاق ← اجمع المصادر المسموحة ← رتب حسب أولوية المفتاح ← تحقق النوع والقيود ← أعد value+provenance+version. فشل الإعداد الحساس fail closed. لا أسرار ضمن النتيجة. cache key يحتوي organization/scope/version/locale وسياسة الوصول اللازمة؛ invalidation بعد نشر موثوق.
+
+## تغيير ونشر واسترجاع
+```mermaid
+sequenceDiagram
+  actor Admin
+  participant Studio
+  participant Validator
+  participant Approver
+  participant Registry
+  participant Runtime
+  Admin->>Studio: Create draft from active release
+  Studio->>Validator: Validate dependencies and impact
+  Validator-->>Studio: Report
+  Studio->>Approver: Request approval
+  Approver->>Registry: Approve exact revision hash
+  Registry->>Registry: Publish atomically with outbox
+  Registry-->>Runtime: Invalidate scoped cache
+  Runtime->>Registry: Resolve active release
+  Runtime-->>Admin: Effective configuration
+```
+المراجعة مرتبطة بالhash؛ تعديل المسودة يبطل الموافقة. compare-and-swap لمؤشر الإصدار؛ منع publish متزامن قديم. rollback إلى نسخة متوافقة أو إصدار تعويضي جديد؛ لا rollback لمعاملات. حفظ schema version لكل سجل. import/export يحمل format/version/id mapping/dependencies/hash دون أسرار؛ dry-run وفروقات وتحقق قبل apply.
+
+## قواعد وأحداث
+AST نوعي AND/OR/NOT/comparisons على مصادر مسجلة، لا expressions قابلة لتنفيذ كود، حدود عمق وعدد وتعقيد بعد baseline. يحسم priority ثم tie-break ثابت؛ ارفض تعارضاً غير قابل للحسم. action handler يفحص policy وinvariants، يدعم idempotency/retry/correlation؛ حد recursion ودورات events. موافقات بشرية للأثر المالي/الأمني/النشر الحساس. سجل التفسير دون بيانات زائدة.
+
+## مراحل التعميم
+M03 schema/settings + إصدار واحد؛ M04 typed renderer مشترك؛ M05 rule/workflow مع شريحة منتج/خدمة؛ M07 studio وإدارة التبعيات؛ M08 اختبار نوعين مختلفين فعلياً في القوالب الاصطناعية. لا تعميم كل شيء قبل اختبار عقدين مختلفين. DYN-001..017 في DOC-019؛ اختبار server bypass، schema migration، permission leakage، invalid publish، rollback، concurrent publication، disabled dependency، incompatible import. لا ادعاء تحقق حتى تنفيذ الاختبارات.
