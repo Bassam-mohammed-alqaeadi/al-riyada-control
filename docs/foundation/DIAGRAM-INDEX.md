@@ -21,6 +21,7 @@
 | DIA-015 | قرار التفويض | activity/decision | [DOC-012](DOC-012-ROLES-PERMISSIONS.md) |
 | DIA-016 | نشر التطبيق | deployment workflow | [DOC-016](DOC-016-DEPLOYMENT.md) |
 | DIA-017 | تبعيات المعالم | dependency | [DOC-017](DOC-017-ROADMAP.md) |
+| DIA-018 | عقود وفئات محرك التهيئة | class diagram | [DOC-007](DOC-007-DYNAMIC-ARCHITECTURE.md) |
 
 ## سياسة المخططات
 تستخدم أسماء المجالات والعقود من DOC-004 وDOC-013. كل مخطط يحدد المستوى (context/container/component/class/sequence/state/ERD)، النطاق والمالك والافتراضات؛ التغيير في schema أو contract يراجع المخطط في PR نفسه. لا نسخ صور ثابتة دون مصدر. مخططات C4-like ليست تطبيقاً لأداة C4 أو UML رسمي؛ Mermaid للوضوح. المخطط المنطقي لا يساوي migration. قبل تنفيذ كل مجال، أضف physical ERD وdata dictionary وsequence/error paths وAPI contract واختبارات بحسب الحاجة؛ قبل تكامل أمني أضف trust boundaries ومصفوفة التهديدات؛ قبل إطلاق أضف topology واستعادة. لا نولد عشرات مخططات غير متصلة بعقود لمجرد العدد.
