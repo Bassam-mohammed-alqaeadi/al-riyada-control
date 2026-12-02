@@ -8,7 +8,8 @@
     "start": "next start --hostname localhost --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:foundation": "node --test tests/foundation.test.mjs"
+    "test:foundation": "node --test tests/foundation.test.mjs",
+    "test:contract": "node --test tests/openapi.test.mjs"
   },
   "engines": {
     "node": ">=22.0.0"
@@ -35,6 +36,7 @@
     "typescript": "^5.9",
     "tailwindcss": "4.3.5",
     "@tailwindcss/postcss": "4.3.5",
-    "postcss": "^8.5"
+    "postcss": "^8.5",
+    "js-yaml": "4.3.2"
   }
 }
