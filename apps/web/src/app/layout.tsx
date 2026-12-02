@@ -4,6 +4,7 @@ import "./globals.css"
 import "@/components/layout/workspace-sidebar.css"
 import "@/components/layout/workspace-header.css"
 import "@/components/patterns/patterns.css"
+import "@/components/layout/commercial-workspace.css"
 
 export const metadata: Metadata = {
   title: "الريادة كنترول | بيئة التطوير",

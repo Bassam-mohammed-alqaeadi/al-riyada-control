@@ -13,7 +13,9 @@ export const workspaceNavigation = [
 ]
 export const workspaceGroups = [
   { id: "home", label: "" },
-  { id: "operations", label: "إدارة الأعمال" },
+  { id: "operations", label: "العمليات" },
+  { id: "catalog", label: "الكتالوج" },
+  { id: "business", label: "الأعمال" },
   { id: "platform", label: "إدارة المنصة" },
   { id: "development", label: "أدوات التطوير" },
 ] as const

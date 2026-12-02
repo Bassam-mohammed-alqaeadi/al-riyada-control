@@ -54,7 +54,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
       <div className={`app-main riyada-workspace-main ${collapsed ? "main-expanded" : ""}`} inert={mobileOpen}>
         <WorkspaceHeader onRefresh={() => pageRefresh.available ? pageRefresh.refresh() : startRefresh(() => router.refresh())} refreshAvailable refreshing={refreshing || pageRefresh.refreshing} onMenu={toggleMenu} menuOpen={mobileOpen} collapsed={collapsed} dark={dark} onTheme={toggleTheme} compact={compact} onDensity={toggleDensity}/>
         <div ref={contentScroll} className="riyada-content-scroll" role="region" aria-label="محتوى الصفحة" tabIndex={0}>
-          <main className="workspace" id="main-content">{children}</main>
+          <main className="workspace" id="main-content"><div key={pathname} className="arc-motion-page">{children}</div></main>
         </div>
       </div>
     </PageRefreshProvider>
