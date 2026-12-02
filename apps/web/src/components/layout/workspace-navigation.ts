@@ -9,7 +9,7 @@ export const workspaceNavigation = [
     ...adminSections.map(section => ({ label: section.label, icon: section.icon, href: adminHref(section), group: section.group })),
   ] : []),
   { label: "جاهزية بيئة العمل", icon: Activity, href: "/", group: "development" },
-  ...(preview ? [{ label: "معرض المكونات", icon: LayoutTemplate, href: "/design-system", group: "development" }] : []),
+  ...(preview ? [{ label: "معرض المكونات", icon: LayoutTemplate, href: "/design-system", group: "development" }, { label: "مختبر التخطيطات", icon: LayoutTemplate, href: "/layout-lab", group: "development" }] : []),
 ]
 export const workspaceGroups = [
   { id: "home", label: "" },

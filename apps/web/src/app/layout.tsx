@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import "./globals.css"
 import "@/components/layout/workspace-sidebar.css"
 import "@/components/layout/workspace-header.css"
+import "@/components/patterns/patterns.css"
 
 export const metadata: Metadata = {
   title: "الريادة كنترول | بيئة التطوير",
