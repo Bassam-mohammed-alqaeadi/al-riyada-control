@@ -32,3 +32,24 @@
  .arc-form-actions .ui-button { min-height:44px; flex:1 1 auto; }
  .arc-pane > .arc-stack > .ui-button { min-height:44px; }
 }
+
+/* Company-specific overview: commercial workflow rather than generic counters. */
+.arc-business-intro { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; background:#0f1136; color:#fff; border:1px solid #33385f; border-radius:12px; padding:20px 24px; border-inline-start:4px solid #ee952b; }
+.arc-business-intro h2 { font-size:23px; font-weight:750; line-height:1.6; margin:5px 0; }
+.arc-business-intro p { font-size:13px; color:#dce0ee; }
+.arc-business-kicker { font-size:12px; color:#ffbf69; }
+.arc-business-cta { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:8px 14px; background:#ee952b; color:#0f1136; border-radius:8px; font-weight:750; text-decoration:none; font-size:13px; }
+.arc-business-cta:hover { background:#ffb65a; }
+.arc-business-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:var(--ux-gap,12px); align-items:start; }
+.arc-business-links { display:grid; gap:4px; }
+.arc-business-links a { display:flex; align-items:center; gap:12px; padding:10px; border-block-end:1px solid var(--border); color:var(--foreground); text-decoration:none; min-height:60px; }
+.arc-business-links a:last-child { border:0; }
+.arc-business-links a:hover { background:var(--surface-muted); border-radius:8px; }
+.arc-business-links a>span:nth-child(2) { min-width:0; flex:1; display:grid; gap:3px; }
+.arc-business-links strong { font-size:14px; font-weight:700; }
+.arc-business-links small { font-size:12px; color:var(--muted-ink); }
+.arc-business-links a>svg { flex:none; color:var(--muted-ink); }
+.arc-business-website { display:flex; align-items:center; gap:10px; color:var(--brand-ink); text-decoration:none; min-height:44px; font-weight:700; }
+.arc-business-website svg:last-child { margin-inline-start:auto; }
+@media(max-width:950px) { .arc-business-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:700px) { .arc-business-intro { padding:16px; } .arc-business-intro h2 { font-size:20px; } .arc-business-cta { min-height:44px; } }
