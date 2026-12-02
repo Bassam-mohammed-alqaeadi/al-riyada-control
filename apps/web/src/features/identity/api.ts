@@ -1,0 +1,63 @@
+import type { Preferences } from "@/lib/preferences/definition"
+
+export type IdentityProfile = { id: string; name: string; email: string; organization_id: string; permissions: string[]; preferences: Preferences | null; must_change_password: boolean }
+export type PageMeta = { page: number; last_page: number; total: number }
+export type Envelope<T> = { data: T; meta?: PageMeta }
+export type Company = { id: string | number; code: string; name: string; name_en: string | null; email: string | null; phone: string | null; address: string | null; currency_code: string; timezone: string }
+export type Branch = { id: string | number; code: string; name: string; active: boolean }
+export type Staff = { id: string | number; name: string; email: string; active: boolean; role_ids: string[]; must_change_password: boolean }
+export type Role = { id: string | number; key: string; name: string; permissions: string[] }
+export type AuditEvent = { id: string | number; actor_id: string | number; action: string; occurred_at: string; correlation_id: string; resource_type: string | null; resource_id: string | number | null }
+
+export class IdentityError extends Error {
+  constructor(public readonly status: number, public readonly fields: Record<string, string[]> = {}) {
+    super(status === 401 ? "انتهت الجلسة أو بيانات الدخول غير صحيحة." :
+      status === 403 ? "لا تملك صلاحية تنفيذ هذه العملية، أو يلزم تغيير كلمة المرور." :
+      status === 404 ? "الخدمة غير مفعلة أو السجل غير متاح." :
+      status === 419 ? "انتهى رمز الحماية. أعد المحاولة بعد التحقق من حالة الجلسة." :
+      status === 422 ? "تحقق من الحقول المدخلة أو كلمة المرور الحالية." :
+      status === 429 ? "محاولات كثيرة. أعد المحاولة لاحقاً." :
+      "تعذر الاتصال بالخدمة أو إكمال العملية. تحقق من النتيجة قبل تكرارها.")
+    this.name = "IdentityError"
+  }
+}
+export function messageFor(error: unknown) { return error instanceof IdentityError ? error.message : "تعذر الاتصال بالخادم. تحقق من تشغيل الخدمة." }
+
+const paths = /^(?:auth\/(?:csrf|login|me|logout)|profile\/(?:preferences|password)|organization(?:\/branches(?:\/[1-9][0-9]{0,17})?)?|identity\/(?:users(?:\/[1-9][0-9]{0,17})?|roles(?:\/[1-9][0-9]{0,17})?|permissions|audit))$/
+export function identityUrl(path: string, page?: number) {
+  if (!paths.test(path)) throw new Error("Unsupported identity API path")
+  if (page !== undefined && (!Number.isSafeInteger(page) || page < 1 || page > 10000)) throw new Error("Invalid page")
+  return "/identity-api/" + path + (page === undefined ? "" : "?page=" + page)
+}
+async function send<T>(path: string, options: RequestInit = {}, page?: number): Promise<Envelope<T>> {
+  const headers = new Headers(options.headers)
+  headers.set("Accept", "application/json")
+  const response = await fetch(identityUrl(path, page), { ...options, headers, credentials: "same-origin", cache: "no-store", redirect: "error" })
+  const body: unknown = await response.json().catch(() => null)
+  if (!response.ok) {
+    const fields = body && typeof body === "object" && "errors" in body && body.errors && typeof body.errors === "object" ? body.errors as Record<string,string[]> : {}
+    throw new IdentityError(response.status, fields)
+  }
+  if (!body || typeof body !== "object" || !("data" in body)) throw new IdentityError(502)
+  return body as Envelope<T>
+}
+export function getIdentity<T>(path: string, page?: number, signal?: AbortSignal) {
+  return send<T>(path, { signal }, page)
+}
+export async function mutateIdentity<T>(path: string, method: "POST" | "PATCH", data: Record<string, unknown>) {
+  // Fresh CSRF for each deliberate write, never persist a token or replay an uncertain mutation.
+  const { data: csrf } = await getIdentity<{csrf_token: string}>("auth/csrf")
+  if (typeof csrf.csrf_token !== "string" || !csrf.csrf_token) throw new IdentityError(502)
+  return send<T>(path, { method, headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf.csrf_token }, body: JSON.stringify(data) })
+}
+export function profileIsValid(value: unknown): value is IdentityProfile {
+  if (!value || typeof value !== "object") return false
+  const v = value as Partial<IdentityProfile>
+  return typeof v.id === "string" && typeof v.name === "string" && typeof v.email === "string" && typeof v.organization_id === "string" &&
+    Array.isArray(v.permissions) && v.permissions.every(x => typeof x === "string") && typeof v.must_change_password === "boolean"
+}
+export const permissionLabels: Record<string,string> = {
+ "organization.profile.read":"قراءة بيانات الشركة","organization.profile.update":"تعديل بيانات الشركة",
+ "organization.branch.manage":"إدارة الفروع","identity.user.read":"قراءة الموظفين","identity.user.manage":"إدارة الموظفين",
+ "identity.role.read":"قراءة الأدوار","identity.role.manage":"إدارة الأدوار","identity.audit.read":"قراءة التدقيق"
+}
