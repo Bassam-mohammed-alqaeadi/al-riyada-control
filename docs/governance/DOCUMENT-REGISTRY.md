@@ -31,8 +31,8 @@
 | GOV-04 | Milestone Gates | [بوابات المعالم](MILESTONE-GATES.md) | draft | الجودة |
 | GOV-05 | Control Register | [سجل الرقابة](CONTROL-REGISTER.md) | draft | مالك المشروع |
 | GOV-06 | Configuration Governance | [حوكمة التهيئة](CONFIGURATION-GOVERNANCE.md) | draft | المعماري والأمان |
-
 | GOV-07 | AI Engineering Governance | [حوكمة AI](AI-ENGINEERING-GOVERNANCE.md) | draft | المعماري والجودة |
 | ARC-DIAGRAM-001 | Diagram Index | [المخططات](../foundation/DIAGRAM-INDEX.md) | draft | المعماري |
+| M00-REVIEW | Foundation Review | [تقرير المراجعة](../foundation/M00-REVIEW.md) | draft | الجودة |
 
 لا وثيقة approved حتى تسجيل موافقة صريحة. DOC-015 يحتاج استكمال مصفوفة اختبارات فعلية بعد تهيئة البيئة. DOC-017 يحدد نطاقاً مقترحاً وتبعيات دون إعادة ترقيم M00..M14؛ ملكية الحالة باقية في GOV-04.
