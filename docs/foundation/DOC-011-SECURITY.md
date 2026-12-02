@@ -1,5 +1,5 @@
 # DOC-011 — Security | هندسة الأمان والخصوصية
-- الإصدار: 0.1.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: الأمان
+- الإصدار: 0.2.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: الأمان
 - [API](DOC-009-API.md)، [Roles](DOC-012-ROLES-PERMISSIONS.md)، [GOV-06](../governance/CONFIGURATION-GOVERNANCE.md). لا ادعاء امتثال أو فحص منفذ.
 
 ## حدود الثقة وتهديدات رئيسية
@@ -25,13 +25,13 @@ flowchart LR
 |---|---|
 | IDOR وcross-org/branch | authorize لكل سجل وحقل ونطاق؛ اختبر ID صالح لجهة أخرى |
 | حقن metadata/SQL/XSS | typed schema وallowlist ومكونات معروفة وتنقية rich text وparameterized queries |
-| تصعيد صلاحيات | deny default، فصل منح الدور والنشر، منع self-grant، مراجعة صلاحيات |
+| تصعيد صلاحيات | deny default، فصل منح الدور عن العمليات الحساسة، منع self-grant، مراجعة صلاحيات |
 | فقد/تكرار معاملة | DB constraints، transactions، idempotency، reconciliation |
 | اختطاف جلسة/CSRF/CORS | auth ADR، session rotate/revoke، secure cookies، origin allowlist وCSRF عند cookie |
 | webhook مزور/replay | توقيع raw payload، freshness، dedupe، تحقق نتيجة مزود |
 | ملف خبيث أو كشف مستند | تحقق MIME/content/size، quarantine وفحص مناسب، URLs موقعة قصيرة وpolicy |
 | تسريب عبر تقارير/cache/export | scope + field authorization في query والنتيجة وjob؛ فصل cache، export محدود |
-| عبث بإصدارات التهيئة | hash وapproval وCAS وimmutable release وaudit |
+| عبث بإصدارات التهيئة | hash وموافقة عند الخطر وCAS وimmutable release وaudit |
 | هجوم على supply chain | lockfiles وفحص اعتماديات وأسرار وCI least privilege، مراجعة تحديث |
 | prompt injection أو بيانات AI | تعامل مع النص كبيانات غير موثوقة؛ لا تنفيذ تعليمات منه، أدوات محدودة وموافقة |
 | إساءة الاستخدام/DoS | quotas، rate limit، bounded queries/rules وملفات، timeout ومراقبة |
@@ -42,3 +42,6 @@ flowchart LR
 ## تدقيق واستجابة
 سجل actor/action/resource/scope/time/correlation_id/decision/version/diff redacted؛ لا passwords/tokens أو payload كامل حساس؛ append-only وفق سياسة تخزين/احتفاظ. عمليات privileged تتطلب مراجعة/مصادقة إضافية بحسب الخطر. مراقبة أخطاء التفويض، anomalous export، failed auth، تغيير امتيازات، نشر تهيئة وفشل تكامل. خطة حادث: احتواء، إبطال وصول/مفاتيح، حفظ أدلة آمنة، تقييم أثر وإشعار وفق سياسة وقانون، إصلاح واختبار، postmortem. لا حذف الأدلة لتجميل النتائج.
 قبل إطلاق: threat model تفصيلي، اختبار عزل API/UI/job/report، فحص dependencies/secrets، استعادة، سياسة الاحتفاظ وموافقات، مراجعة مختصة للامتثال والسلامة. لا قبول عائق أمني حرج. تفاصيل تنفيذ الأمان في M01/M02 وبوابات كل معلم.
+
+## أمان عملي للإصدار الأول
+حسابات الموظفين والمخولين بأدوار بسيطة وسياسات Laravel للسجل والنطاق؛ لا محرك ABAC قابل للبرمجة قبل حاجة مثبتة. طلب عام دون حساب عند السماح، rate limit، منع التكرار، لا كشف معلومات عبر رقم الطلب، حماية الملفات وبيانات الهاتف والعناوين. التحرير العادي لا يحتاج مراجعين متعددين؛ منح مدير، استيراد واسع، حذف/تغيير مخطط مستخدم، أسرار أو تسوية مالية: تحقق إضافي وتدقيق وموافقة بحسب الخطر مع عدم تصعيد المستخدم صلاحياته. لا تخفيف من صلاحيات الخادم أو ضوابط السلامة. HTTPS ونسخ واسترجاع قبل الإطلاق. قوانين وسياسات الشركة اليمنية تحتاج تحقق مختص قبل تفعيل المعاملات أو نشر معلومات حساسة.

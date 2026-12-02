@@ -1,6 +1,6 @@
 # AL-RIYADA CONTROL — Repository instructions for coding agents
 
-This is a proposed engineering baseline, not an approval to implement every module or deploy. React + Laravel is the owner's explicit stack requirement. Other architectural choices remain subject to the ADR register.
+This is a proposed engineering baseline for a Yemeni company, not an approval to implement every module or deploy. React + Laravel is the owner's explicit stack requirement. Other architectural choices remain subject to the ADR register.
 
 ## Read first
 - [README](README.md) and [project blueprint](docs/PROJECT-BLUEPRINT.md).
@@ -20,3 +20,6 @@ This is a proposed engineering baseline, not an approval to implement every modu
 
 ## Current phase
 Use [milestone gates](docs/governance/MILESTONE-GATES.md) and [scope](docs/foundation/DOC-003-SCOPE.md) for actual status and scope. Do not assume project bootstrap or test tools are already present. This file is a navigation/instructions layer; canonical policies are in docs.
+
+## Proportionality and local UX (owner direction ADR-0011)
+Arabic-first, mobile-friendly, low-bandwidth workflows; single-company defaults, configurable local contact/address/currency and no invented payment or business policy. Prioritize the R1 slice in DOC-003: website, configurable catalog/services, inquiries, customers, quotes and straightforward admin. Keep advanced engines optional until demonstrated need. Use the simplest Laravel/React architecture that meets the requirement; no forced microservices, ERP, multi-tenant SaaS, role proliferation or review bureaucracy. Routine edits can publish after authorization and validation; high-risk changes require impact analysis and appropriate approval. Preserve security, tests and data integrity. Existing broad diagrams are target capability views; R1 diagrams are scoped views, not final physical schemas.
