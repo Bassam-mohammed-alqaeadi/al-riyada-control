@@ -1,0 +1,30 @@
+# DOC-010 — Design System | نظام التصميم والتجربة
+- الإصدار: 0.1.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: التصميم
+- [الرؤية](DOC-001-VISION.md)، [الديناميكية](DOC-007-DYNAMIC-ARCHITECTURE.md). لا تصميم Figma معتمد أو assets عالية الدقة بعد.
+
+## طبقات التصميم
+Brand assets (شعار الريادة كنترول المرفق، كحلي/ذهبي/أحمر/أبيض استرشادي) → primitives (color, space, typography, radius, elevation, motion) → semantic tokens (surface, text, action, status, focus) → component tokens → components → patterns → templates → pages. الألوان النهائية تقاس للتباين؛ لا تعتمد قيم من صورة منخفضة الدقة دون مراجعة. الأصول الأصلية تحفظ دون إعادة رسم صامتة. الثيمات المنشورة versioned، تعديل tokens مسموح فقط ضمن أنواع ونطاقات وقواعد التباين؛ حماية حالات الأمان والوضوح.
+
+## عائلات المكونات
+Navigation/sidebar/breadcrumbs/command palette، buttons/inputs/combobox/date/file fields، data table/filter/saved view/bulk actions، cards/tabs/dialogs/drawer، progress/skeleton/empty/error/offline/permission states، timeline/audit/approval، dynamic form/page/record renderer، charts accessible، status and alerts. لكل component contract: props، variants، states، responsive/RTL، focus، validation، events، tokens، tests، documentation.
+لا HTML حر أو CSS/JS عشوائي من لوحة الإدارة. component registry keys ثابتة؛ props schema مقيد؛ unknown key يمنع نشر التهيئة أو يعرض fallback آمناً.
+
+## هندسة التنقل
+```mermaid
+flowchart TB
+  ROOT["Digital experience"] --> PUBLIC["Public site / catalog"]
+  ROOT --> ADMIN["Enterprise administration"]
+  ROOT --> PORTAL["Customer portal"]
+  ROOT --> FIELD["Employee / field workspace"]
+  ADMIN --> OPS["Business modules"]
+  ADMIN --> STUDIO["Platform Studio"]
+  ADMIN --> GOV["Governance and settings"]
+  OPS --> RECORD["List / details / actions"]
+  STUDIO --> EDIT["Draft / preview / publish"]
+  PORTAL --> HISTORY["Requests / orders / documents"]
+  FIELD --> TASK["Visits / tasks / reports"]
+```
+القائمة تقرأ قدرات الوحدة وصلاحياتها؛ إخفاء عنصر ليس تفويضاً. فصل مساحة التهيئة عن العمليات. بحث شامل بمصادر مصرح بها؛ deep links؛ فلاتر محفوظة مع scope؛ تحذير قبل ترك مسودة؛ حالات شبكة ضعيفة دون إعادة طلب مالي تلقائي بلا idempotency.
+
+## معايير القبول
+RTL/LTR باستخدام logical properties، تنسيق locale، focus order وkeyboard navigation، labels/errors مقروءة، عدم الاعتماد على اللون وحده، reduced motion، تباين واستجابة عبر أحجام شاشات تمثل الاستخدام. الهدف المقترح WCAG 2.2 AA بعد تحديد المعيار في الاعتماد. تصميم حالات loading/success/error/empty/partial/no permission/long wait؛ لا بيانات افتراضية كأنها حقيقية. Storybook أو بديل يختار بعد تجربة M06؛ اختبارات بصرية/وظيفية وتحقق renderer. تكوين النماذج والصفحات والتقارير من محركات مشتركة؛ لا نسخ UI لكل مجال. ملفات tokens الأصلية في design/ بعد اعتمادها، تُولد منها مخرجات UI لا تعدل منفصلة.
