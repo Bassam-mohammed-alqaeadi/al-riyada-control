@@ -31,7 +31,7 @@ export function WorkspaceSidebar({ collapsed, mobileOpen, onClose }: { collapsed
     <aside id="workspace-navigation" className={`riyada-sidebar ${collapsed ? "riyada-sidebar--compact" : ""} ${mobileOpen ? "riyada-sidebar--open" : ""}`} aria-label="القائمة الجانبية">
       <div className="riyada-sidebar-brand">
         <Link className="riyada-brand-link" href={workspaceHome} aria-label={APP_NAME} onClick={mobileOpen ? onClose : undefined}>
-          <span className="riyada-brand-mark"><Image className="riyada-brand-logo" src="/brand/company-logo.webp" alt="" width={40} height={40} unoptimized/></span>
+          <span className="riyada-brand-mark"><Image className="riyada-brand-logo" src="/brand/company-logo.webp" alt="" width={40} height={40} loading="eager" unoptimized/></span>
           <span className="riyada-brand-copy"><strong className="riyada-brand-name">{APP_NAME}</strong><small>للخدمات البيئية</small></span>
         </Link>
         <button ref={closeRef} type="button" className="riyada-sidebar-close" aria-label="إغلاق القائمة" onClick={onClose}><X size={20}/></button>
@@ -49,7 +49,7 @@ export function WorkspaceSidebar({ collapsed, mobileOpen, onClose }: { collapsed
           </div>
         })}
       </nav>
-      <div className="riyada-sidebar-bottom"><span className="riyada-sidebar-environment" aria-hidden="true"/><span className="riyada-nav-label">بيئة التطوير · M01</span><span className="sr-only">مرحلة التأسيس</span></div>
+      <div className="riyada-sidebar-bottom"><span className="riyada-sidebar-environment" aria-hidden="true"/><span className="riyada-nav-label">بيئة التطوير</span><span className="sr-only">مرحلة التأسيس</span></div>
     </aside>
   </>
 }

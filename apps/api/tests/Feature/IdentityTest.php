@@ -129,4 +129,88 @@ final class IdentityTest extends TestCase
             $this->assertSame('23503', (string) $exception->getCode());
         }
     }
+
+    private function owner(string $suffix): User
+    {
+        $user = $this->user($suffix);
+        $role = DB::table('roles')->insertGetId(['organization_id' => $user->organization_id, 'key' => 'owner', 'name' => 'Owner']);
+        foreach (\App\Modules\Identity\Services\Permissions::REGISTERED as $key) {
+            DB::table('permissions')->insertOrIgnore(['key' => $key]);
+            DB::table('role_permissions')->insert(['role_id' => $role, 'permission_key' => $key]);
+        }
+        DB::table('role_assignments')->insert(['organization_id' => $user->organization_id, 'user_id' => $user->id, 'role_id' => $role]);
+        return $user;
+    }
+
+    public function test_company_and_branches_are_owner_managed_and_audited(): void
+    {
+        $owner = $this->owner('company_admin');
+        $this->asSession($owner);
+        $profile = ['name' => 'Updated', 'currency_code' => 'YER', 'timezone' => 'Asia/Aden', 'phone' => 'Synthetic', 'current_password' => 'Synthetic-pass-123'];
+        $this->patchJson('/api/v1/organization', $profile)->assertOk()->assertJsonPath('data.name', 'Updated');
+        $first = $this->postJson('/api/v1/organization/branches', ['code' => 'main', 'name' => 'Main', 'current_password' => 'Synthetic-pass-123'])->assertCreated()->json('data.id');
+        $this->patchJson('/api/v1/organization/branches/'.$first, ['name' => 'Main', 'active' => false, 'current_password' => 'Synthetic-pass-123'])->assertUnprocessable();
+        $this->postJson('/api/v1/organization/branches', ['code' => 'second', 'name' => 'Second', 'current_password' => 'Synthetic-pass-123'])->assertCreated();
+        $this->patchJson('/api/v1/organization/branches/'.$first, ['name' => 'Main', 'active' => false, 'current_password' => 'Synthetic-pass-123'])->assertOk();
+        $this->getJson('/api/v1/organization/branches')->assertOk()->assertJsonCount(2, 'data');
+        $this->assertDatabaseHas('audit_events', ['actor_id' => $owner->id, 'action' => 'organization.branch.update', 'resource_type' => 'branch', 'resource_id' => $first]);
+    }
+
+    public function test_owner_can_create_staff_but_temporary_password_blocks_access(): void
+    {
+        $owner = $this->owner('staff_admin');
+        $this->asSession($owner);
+        $role = $this->postJson('/api/v1/identity/roles', ['key' => 'reader', 'name' => 'Reader', 'permissions' => ['identity.user.read'], 'current_password' => 'Synthetic-pass-123'])->assertCreated()->json('data.id');
+        $created = $this->postJson('/api/v1/identity/users', ['name' => 'New staff', 'email' => 'NEW@example.test', 'password' => 'Temporary-pass-456', 'password_confirmation' => 'Temporary-pass-456', 'role_ids' => [$role], 'current_password' => 'Synthetic-pass-123'])
+            ->assertCreated()->assertJsonPath('data.email', 'new@example.test')->assertJsonMissingPath('data.password')->json('data.id');
+        $staff = User::query()->findOrFail($created);
+        $this->assertTrue($staff->must_change_password);
+        $this->asSession($staff)->getJson('/api/v1/identity/users')->assertForbidden()->assertJsonPath('error.code', 'PASSWORD_CHANGE_REQUIRED');
+        $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.must_change_password', true);
+        $this->postJson('/api/v1/profile/password', ['current_password' => 'Temporary-pass-456', 'password' => 'Personal-pass-789', 'password_confirmation' => 'Personal-pass-789'])->assertOk();
+        $this->asSession($staff->fresh())->getJson('/api/v1/identity/users')->assertOk();
+        $this->assertFalse($staff->fresh()->must_change_password);
+    }
+
+    public function test_owner_role_and_account_cannot_be_modified_or_delegated(): void
+    {
+        $owner = $this->owner('protected_owner');
+        $role = DB::table('roles')->where('organization_id', $owner->organization_id)->where('key', 'owner')->value('id');
+        $this->asSession($owner);
+        $this->patchJson('/api/v1/identity/roles/'.$role, ['name' => 'Changed', 'permissions' => [], 'current_password' => 'Synthetic-pass-123'])->assertForbidden();
+        $this->patchJson('/api/v1/identity/users/'.$owner->id, ['name' => 'Changed', 'email' => $owner->email, 'role_ids' => [], 'active' => false, 'current_password' => 'Synthetic-pass-123'])->assertForbidden();
+        $this->postJson('/api/v1/identity/roles', ['key' => 'owner_copy', 'name' => 'Copy', 'permissions' => ['identity.role.manage'], 'current_password' => 'Synthetic-pass-123'])->assertUnprocessable();
+        $this->postJson('/api/v1/identity/users', ['name' => 'Copy', 'email' => 'copy@example.test', 'password' => 'Temporary-pass-456', 'password_confirmation' => 'Temporary-pass-456', 'role_ids' => [$role], 'current_password' => 'Synthetic-pass-123'])->assertUnprocessable();
+        $this->assertDatabaseMissing('users', ['email' => 'copy@example.test']);
+        $this->assertTrue($owner->fresh()->active);
+    }
+
+    public function test_admin_mutations_require_owner_password_and_scope(): void
+    {
+        $owner = $this->owner('admin_scope');
+        $other = $this->owner('other_scope');
+        $reader = $this->user('unprivileged', true);
+        $payload = ['name' => 'Edited', 'email' => $other->email, 'role_ids' => [], 'active' => false, 'current_password' => 'Synthetic-pass-123'];
+        $this->asSession($owner)->patchJson('/api/v1/identity/users/'.$other->id, $payload)->assertNotFound();
+        $this->postJson('/api/v1/identity/roles', ['key' => 'test', 'name' => 'Test', 'permissions' => [], 'current_password' => 'wrong'])->assertUnprocessable();
+        $this->asSession($reader)->postJson('/api/v1/identity/roles', ['key' => 'test', 'name' => 'Test', 'permissions' => [], 'current_password' => 'Synthetic-pass-123'])->assertForbidden();
+        $this->assertTrue($other->fresh()->active);
+    }
+
+    public function test_user_disable_revokes_existing_session_and_role_update_revokes_permission(): void
+    {
+        $owner = $this->owner('revocation_owner');
+        $this->asSession($owner);
+        $role = $this->postJson('/api/v1/identity/roles', ['key' => 'reader', 'name' => 'Reader', 'permissions' => ['identity.user.read'], 'current_password' => 'Synthetic-pass-123'])->assertCreated()->json('data.id');
+        $id = $this->postJson('/api/v1/identity/users', ['name' => 'Staff', 'email' => 'revoke@example.test', 'password' => 'Temporary-pass-456', 'password_confirmation' => 'Temporary-pass-456', 'role_ids' => [$role], 'current_password' => 'Synthetic-pass-123'])->assertCreated()->json('data.id');
+        $staff = User::query()->findOrFail($id);
+        $staff->must_change_password = false;
+        $staff->save();
+        $this->asSession($staff)->getJson('/api/v1/identity/users')->assertOk();
+        $this->asSession($owner)->patchJson('/api/v1/identity/roles/'.$role, ['name' => 'Reader', 'permissions' => [], 'current_password' => 'Synthetic-pass-123'])->assertOk();
+        $this->asSession($staff)->getJson('/api/v1/identity/users')->assertForbidden();
+        $this->asSession($owner)->patchJson('/api/v1/identity/users/'.$id, ['name' => 'Staff', 'email' => $staff->email, 'role_ids' => [$role], 'active' => false, 'current_password' => 'Synthetic-pass-123'])->assertOk();
+        $this->assertSame($staff->session_version + 1, $staff->fresh()->session_version);
+        $this->asSession($staff->fresh())->withSession(['identity_version' => $staff->session_version])->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
 }

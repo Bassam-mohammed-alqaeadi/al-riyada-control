@@ -50,6 +50,10 @@ jobs:
       API_BASE_URL: http://127.0.0.1:8000
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Verify the actual PR head; synthetic merge ref was unavailable in run 46991225562.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'

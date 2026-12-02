@@ -42,7 +42,7 @@ export function WorkspaceHeader({ onRefresh, refreshAvailable, refreshing, onMen
   return <header ref={headerRef} className={`riyada-topbar arc-commercial-header arc-reference-header ${mobileSearch?"riyada-topbar-search-open":""}`}>
     <div className="riyada-topbar-start">
       <button type="button" className="riyada-header-icon riyada-header-menu" onClick={onMenu} aria-controls="workspace-navigation" aria-expanded={isMobile?menuOpen:!collapsed} aria-label={isMobile?"فتح أو إغلاق القائمة":collapsed?"توسيع القائمة":"طي القائمة"}><Menu size={19}/></button>
-      <Link href={workspaceHome} className="riyada-mobile-brand" aria-label="الريادة كنترول"><Image src="/brand/company-logo.webp" width={36} height={36} alt="" unoptimized/></Link>
+      <Link href={workspaceHome} className="riyada-mobile-brand" aria-label="الريادة كنترول"><Image src="/brand/company-logo.webp" width={36} height={36} alt="" loading="eager" unoptimized/></Link>
       <div className="arc-header-context"><small>{group?.label?"الرئيسية / "+group.label:"مساحة العمل"}</small><strong>{current}</strong></div>
       <button type="button" className="riyada-header-icon riyada-mobile-search" onClick={openSearch} aria-label="فتح البحث"><Search size={18}/></button>
     </div>
