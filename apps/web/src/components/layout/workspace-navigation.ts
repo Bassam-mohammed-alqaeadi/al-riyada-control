@@ -1,7 +1,19 @@
-import { LayoutDashboard, LayoutTemplate } from "lucide-react"
+import { Activity, LayoutTemplate } from "lucide-react"
+import { adminHome, adminSections, adminHref } from "@/features/admin/sections"
 
-// Only implemented routes; not an authorization registry.
+const preview = process.env.NODE_ENV === "development"
+export const workspaceHome = preview ? "/admin" : "/"
 export const workspaceNavigation = [
-  { label: "جاهزية بيئة العمل", icon: LayoutDashboard, href: "/" },
-  ...(process.env.NODE_ENV === "development" ? [{ label: "معرض المكونات", icon: LayoutTemplate, href: "/design-system" }] : []),
+  ...(preview ? [
+    { ...adminHome, group: "home" },
+    ...adminSections.map(section => ({ label: section.label, icon: section.icon, href: adminHref(section), group: section.group })),
+  ] : []),
+  { label: "جاهزية بيئة العمل", icon: Activity, href: "/", group: "development" },
+  ...(preview ? [{ label: "معرض المكونات", icon: LayoutTemplate, href: "/design-system", group: "development" }] : []),
 ]
+export const workspaceGroups = [
+  { id: "home", label: "" },
+  { id: "operations", label: "إدارة الأعمال" },
+  { id: "platform", label: "إدارة المنصة" },
+  { id: "development", label: "أدوات التطوير" },
+] as const

@@ -1080,3 +1080,40 @@ html:has(.riyada-workspace-main) { overflow: hidden; scrollbar-gutter: auto; }
 .app-shell:not(.dark-theme) { --ux-green-border:color-mix(in srgb,var(--brand-ink) 43%,var(--surface)); }
 .app-shell:has(.riyada-workspace-main) { --workspace-primary-ink:#fff; }
 .app-shell:has(.riyada-workspace-main) .ui-button[data-variant="destructive"] { --semantic-ink:var(--red); }
+
+
+/* M01 admin scaffold: compact geometry only, shared components remain canonical. */
+.app-shell[data-density="compact"] .riyada-workspace-main { --ux-gap:12px; --ux-control-height:36px; --ux-card-padding:16px; --ux-table-padding:10px; }
+@media (min-width:701px) {
+  .app-shell[data-density="compact"] .riyada-workspace-main .workspace { padding:18px 20px 24px; }
+  .app-shell[data-density="compact"] .riyada-workspace-main .page-heading h1 { font-size:22px; }
+  .app-shell[data-density="compact"] .riyada-workspace-main .shared-data-table th { height:38px; padding-block:6px; }
+  .app-shell[data-density="compact"] .riyada-workspace-main .shared-data-table td { height:44px; padding-block:6px; }
+  .app-shell[data-density="compact"] .riyada-workspace-main :is(.page-actions,.shared-table-toolbar,.shared-modal-footer) .ui-button { min-height:36px; }
+  .app-shell[data-density="compact"] .riyada-workspace-main .ui-field input.ui-input:not([type="checkbox"]) { min-height:36px; height:36px; }
+  .app-shell[data-density="compact"] .riyada-workspace-main .shared-select-field .filter-select { min-height:36px; padding-block:6px; }
+  .app-shell[data-density="compact"] .riyada-workspace-main .shared-modal-fields input.ui-input:not([type="checkbox"]) { min-height:36px; }
+}
+@media (max-width:700px) {
+  .app-shell[data-density] .riyada-workspace-main { --ux-control-height:44px; --ux-card-padding:12px; --ux-gap:12px; }
+  .app-shell[data-density] .riyada-workspace-main .workspace { padding:16px 12px 24px; }
+  .app-shell[data-density] .riyada-workspace-main :is(.page-actions,.shared-table-toolbar,.shared-modal-footer) .ui-button { min-height:44px; }
+  .app-shell[data-density] .riyada-workspace-main .ui-field input.ui-input:not([type="checkbox"]), .app-shell[data-density] .riyada-workspace-main .shared-select-field .filter-select { min-height:44px; }
+}
+.admin-preview-note { display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:var(--muted-ink); font-size:13px; }
+.admin-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--ux-gap); }
+.admin-shortcut { display:flex; align-items:center; gap:10px; padding:var(--ux-card-padding); min-height:82px; text-decoration:none; color:var(--foreground); }
+.admin-shortcut-icon { display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:var(--ux-radius); background:var(--brand-soft); color:var(--brand-ink); }
+.admin-shortcut-copy { min-width:0; display:flex; flex:1; flex-direction:column; gap:2px; }
+.admin-shortcut-copy strong { font-size:14px; line-height:1.5; }
+.admin-shortcut-copy small { color:var(--muted-ink); font-size:11px; }
+.admin-shortcut-arrow { flex:none; color:var(--muted-ink); }
+.admin-text-link { display:inline-flex; align-items:center; gap:5px; min-height:36px; color:var(--brand-ink); font-size:13px; font-weight:700; text-decoration:none; }
+.admin-text-link:hover { text-decoration:underline; }
+.admin-development-links { display:flex; flex-wrap:wrap; gap:12px; }
+.admin-development-links a { display:inline-flex; gap:8px; align-items:center; min-height:36px; color:var(--brand-ink); font-size:13px; font-weight:600; text-decoration:none; }
+.admin-development-links a:hover { text-decoration:underline; }
+.admin-overview :is(a,button):focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+@media (max-width:1100px) { .admin-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:420px) { .admin-shortcuts { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:700px) { .admin-text-link,.admin-development-links a { min-height:44px; } }
