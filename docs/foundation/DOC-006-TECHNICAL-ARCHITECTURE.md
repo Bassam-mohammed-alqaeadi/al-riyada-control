@@ -1,5 +1,5 @@
 # DOC-006 — Technical Architecture | المعمارية التقنية
-- الإصدار: 0.3.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: المعماري
+- الإصدار: 0.4.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: المعماري
 - [System Registry](DOC-004-SYSTEM-REGISTRY.md)، [Dynamic Architecture](DOC-007-DYNAMIC-ARCHITECTURE.md)، [ADR](../governance/DOC-018-ADR.md).
 - React + Laravel شرط مؤكد؛ Next.js وPostgreSQL وmodular monolith تصميم مرشح، لا نتائج اختبار توافق أو قرار اعتماد تفصيلي.
 
@@ -77,12 +77,12 @@ flowchart TB
       api/                 # Laravel
     packages/              # generated API client / approved shared UI when needed
     docs/                  # source of architecture and policies
-    design/                # brand source and tokens
+    design/                # original brand assets and guidelines
     infrastructure/        # deploy configs, no secrets
     scripts/               # repeatable Windows-friendly tasks
     tests/                 # cross-application tests
     .github/               # review and CI policy
-داخل api: app/Modules/<Domain> مع Models/Controllers/Requests/Resources/Services/Policies عند الحاجة؛ طبقات Domain/Application/Infrastructure اختيارية للمجالات المعقدة لا لكل CRUD. app/Http للمهام المشتركة، config لتجاوز إعدادات Laravel عند الحاجة، database/migrations مركزية. داخل web: src/app للمسارات، src/features/<feature> للوظائف، src/components/{ui,shared,layout,brand} للمكونات، dynamic عند تنفيذ renderer، src/lib/api للنقل المشترك، src/styles للتوكنز. اتجاه الاستيراد: app → features → components/lib؛ لا استيراد features من UI العام. contracts/openapi.yaml مرجع العقد؛ عميل مولد فقط عند الحاجة. لا مجلدات فارغة أو نسخة ثانية من النموذج أو الهوية. مراجعة اتجاه التبعيات في PR؛ الفحص الآلي التفصيلي مؤجل حتى تتعدد المجالات.
+داخل api: app/Modules/<Domain> مع Models/Controllers/Requests/Resources/Services/Policies عند الحاجة؛ طبقات Domain/Application/Infrastructure اختيارية للمجالات المعقدة لا لكل CRUD. app/Http للمهام المشتركة، config لتجاوز إعدادات Laravel عند الحاجة، database/migrations مركزية. داخل web: src/app للمسارات، src/features/<feature> للوظائف، src/components/{ui,shared,layout} للمكونات، dynamic عند تنفيذ renderer، src/lib/api للنقل المشترك، src/app/globals.css وملفا CSS الخاصان بتخطيط مساحة العمل للمظهر والتوكنز. اتجاه الاستيراد: app → features → components/lib؛ لا استيراد features من UI العام. contracts/openapi.yaml مرجع العقد؛ عميل مولد فقط عند الحاجة. لا مجلدات فارغة أو نسخة ثانية من النموذج أو الهوية. مراجعة اتجاه التبعيات في PR؛ الفحص الآلي التفصيلي مؤجل حتى تتعدد المجالات.
 
 ## مسار الطلب ومرونة التشغيل
 الهوية والسياق المصدق → policy → typed request → use case → transaction → audit/outbox → response؛ عمليات مزود خارجي بعد تثبيت الحالة اللازمة، retry محدود وidempotency، dead-letter/reconciliation، لا انتظار داخل transaction للشبكة. استعلامات قراءة بسيطة للملخص في R1، read models مستقلة فقط عند قياس الحاجة. تقسيم خدمة مستقلة فقط عند وجود قياس/متطلب عزل أو نشر؛ يبدأ من عقد ثابت لا rewrite.
@@ -118,3 +118,5 @@ DIA-001..004 تصاميم مستهدفة تشمل قدرات اختيارية. �
 
 ## تطبيق M01
 اعتمد المالك توجه الهيكل البسيط في المحادثة وطلب تنفيذ حزمة الهيكل والتصميم. تنظيم الواجهة الفعلي يبدأ بميزة diagnostics، لا مجلدات أعمال وهمية. Laravel حافظ على هيكله العامل؛ لا config أو models/migrations غير لازمة للمعلم. [دليل الواجهة](../../apps/web/README.md)، [دليل API](../../apps/api/README.md). نتائج Windows السابقة موثقة؛ إعادة فحص التعديلات الحالية مطلوبة.
+
+نقل نظام التصميم السابق وفق توجيه المالك مع تعديل ألوان الهوية فقط. لا نقل API أو صلاحيات أو وظائف زراعية. المكونات المشتركة ضمن ui/shared؛ تخطيط مساحة العمل ضمن layout، معرض التطوير ضمن features/design-system. راجع [M01-DESIGN-IMPORT](../implementation/M01-DESIGN-IMPORT.md). فصل layout العام والإدارة عند تنفيذ مسارات R1؛ غلاف مساحة العمل الحالي خاص بواجهة التطوير الحالية.

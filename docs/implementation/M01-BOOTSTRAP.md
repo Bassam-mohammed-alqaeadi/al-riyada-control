@@ -10,9 +10,9 @@
 | TASK-M01-001 | تحقق Windows والإصدارات وامتدادات PHP وDB | verified: Windows checked |
 | TASK-M01-002 | ملفات Laravel وReact/Next.js الأولية وبيئة آمنة | verified: local env ready |
 | TASK-M01-003 | OpenAPI لعمليتي health/ready واختبارات أولية | verified: 3/3 tests pass |
-| TASK-M01-004 | تثبيت الاعتماديات وlockfiles والتحقق من التوافق | verified: vendor, node_modules & lockfiles generated |
+| TASK-M01-004 | تثبيت الاعتماديات وlockfiles والتحقق من التوافق | verified on 7285b03; new UI dependencies pending lock regeneration |
 | TASK-M01-005 | إعداد قاعدة محلية محدودة الصلاحية وتجربة التكامل | verified: al_riyada_app & smoke-local passed |
-| TASK-M01-006 | lint/typecheck/build/test وCI أولي وأتمتة المخططات | in-progress: local checks pass, CI pending |
+| TASK-M01-006 | lint/typecheck/build/test وCI أولي وأتمتة المخططات | in-progress: 7285b03 local checks pass; imported UI pending validation |
 
 ## الأدلة والقيود (تحقق Windows — 2026-12-02)
 - تم تشغيل `scripts/check-environment.ps1` بنجاح على Windows (PHP 8.5.0، Composer 2.9.2، Node v22.23.2، npm 12.0.2، PostgreSQL 16.4، Git 2.51.0).
@@ -29,13 +29,16 @@
 4. افتح طرفيتين: في apps/api شغّل php artisan serve --host=127.0.0.1 --port=8000، وفي apps/web شغّل npm run dev.
 5. من الجذر شغّل scripts/smoke-local.ps1. افتح http://localhost:3000 وشاهد حالة الاتصال؛ /api/v1/ready يتحقق من PostgreSQL دون تفاصيل.
 6. داخل apps/api: php artisan test، composer check-platform-reqs؛ داخل apps/web: npm run lint، npm run typecheck، npm run build. أرسل النتائج دون أسرار. اختبارات readiness تستخدم mocks؛ smoke يختبر قاعدة حقيقية.
-7. ملفات القفل مودعة في 7285b03؛ استخدم composer install وnpm ci دون تحديث غير مقصود.
+7. ملفات القفل الأصلية مودعة في 7285b03؛ بعد تحديث التصميم الحالي استخدم npm install مرة واحدة لتحديث package-lock.json، ثم npm ci للتشغيل المتكرر. Composer دون تغيير.
 
 ## قرارات تحتاج تحقق
 ADR-0002..0010 ما زالت مقترحة أو تحتاج تجارب M01. اعتماد baseline R1 ليس اعتماد كل حزمة أو سياسة أمن أو دفع. لا auth cookie عبر origins قبل حل CORS/CSRF في ADR-0006. الاتصال الأول server-side فقط. تشغيل localhost للتطوير، لا نشر إنتاج. CI بعد lockfiles؛ لا استهلاك Actions الآن.
 
 ## تنظيم الهيكل ونظام التصميم — التحديث التالي
-تأكيد GitHub: 7285b03 موجود وملفا القفل قابلان للقراءة. سجل القفل Composer يحتوي 74 حزمة إنتاج و31 تطوير؛ npm lock يحتوي 400 مدخل (يشمل root/optional)، لا تساوي بالضرورة عدد الحزم المثبتة في تقرير Windows. نفذت أساس feature diagnostics وUI/shared/layout/brand وsemantic tokens، ونقلت النقل إلى lib/api. أضيف فحص /up إلى smoke فعلياً. ملفات القفل لم تتغير. شعار مصغر مشتق من الأصل متوفر؛ الأصل 400px يحتاج إيداعاً منفصلاً. لم تعد اختبارات Windows بعد هذه التغييرات؛ يلزم lint/typecheck/build، smoke، عرض 360/768/1440px، focus، فشل الخادم/DB. CI يحتاج تشغيل وفحص نتيجة، لا إغلاق M01 بعد.
+تأكيد GitHub: 7285b03 موجود وملفا القفل قابلان للقراءة. سجل القفل Composer يحتوي 74 حزمة إنتاج و31 تطوير؛ npm lock يحتوي 400 مدخل (يشمل root/optional)، لا تساوي بالضرورة عدد الحزم المثبتة في تقرير Windows. نفذت أساس feature diagnostics وUI/shared/layout/brand وsemantic tokens، ونقلت النقل إلى lib/api. أضيف فحص /up إلى smoke فعلياً. ملفات القفل لم تتغير. كانت النسخة المصغرة مستخدمة في هذه الحزمة السابقة؛ استبدلت لاحقاً بالأصل الكامل في تحديث الدمج. لم تعد اختبارات Windows بعد هذه التغييرات؛ يلزم lint/typecheck/build، smoke، عرض 360/768/1440px، focus، فشل الخادم/DB. CI يحتاج تشغيل وفحص نتيجة، لا إغلاق M01 بعد.
 
 ## CI and test safety
-أضيف مسار GitHub Actions واحد (m01-quality.yml) بحد 15 دقيقة، إلغاء التشغيل السابق المتكرر، trigger للـ PR عند تغييرات الكود أو العقود أو السكربتات فقط، وصلاحية قراءة. يستخدم PostgreSQL 16 مؤقتاً خاصاً بالـ runner وملفات القفل. فحوص PHP/Node والتكامل الفعلي، بلا نشر. phpunit.xml يثبت اسم قاعدة الاختبار والمنفذ والمضيف المحلي ويمنع DB_URL من تحويل الاتصال؛ قبل أول migration/اختبار كتابة يلزم تحقق صريح من هوية قاعدة الاختبار. لم يُشغّل CI أو Windows لهذا التحديث بعد. أتمتة المخططات وتفاصيل اعتماد M01 متبقية؛ لا إغلاق.
+أضيف مسار GitHub Actions واحد (m01-quality.yml) بحد 15 دقيقة، إلغاء التشغيل السابق المتكرر، trigger للـ PR عند تغييرات الكود أو العقود أو السكربتات فقط، وصلاحية قراءة. يستخدم PostgreSQL 16 مؤقتاً خاصاً بالـ runner وملفات القفل. فحوص PHP/Node والتكامل الفعلي، بلا نشر. phpunit.xml يثبت اسم قاعدة الاختبار والمنفذ والمضيف المحلي ويمنع DB_URL من تحويل الاتصال؛ قبل أول migration/اختبار كتابة يلزم تحقق صريح من هوية قاعدة الاختبار. لم يُعد تشغيل Windows أو يُتحقق من CI لهذا التحديث. أتمتة المخططات وتفاصيل اعتماد M01 متبقية؛ لا إغلاق.
+
+## استيراد نظام التصميم — Commit 555f42e
+تم دمج المكونات الأصلية وتغيير الهوية اللونية وفصل روابط الأعمال الزراعية، وإزالة ملفات التصميم الأولي. المصدر المرجعي [M01-DESIGN-IMPORT](M01-DESIGN-IMPORT.md). فحص صياغة 40 ملف TS/TSX و3 ملفات CSS ناجح محلياً، ولا تثبيت أو build أو lint أو typecheck لهذه النسخة. اتصال npm registry تعذر؛ القفل السابق محفوظ ولم يتم اختلاق قفل جديد. مطلوب npm install مرة واحدة على Windows ثم رفع القفل بعد الاختبار؛ CI يبقى صارماً. لا تعديل Laravel أو بيانات الأعمال في هذا التحديث ولا إغلاق للمعلم.

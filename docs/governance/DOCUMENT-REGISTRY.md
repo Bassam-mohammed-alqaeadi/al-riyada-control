@@ -1,5 +1,5 @@
 # سجل الوثائق المرجعية
-- المعرف: GOV-02 | الإصدار: 0.4.0 | الحالة: draft | التاريخ: 2026-12-02
+- المعرف: GOV-02 | الإصدار: 0.5.0 | الحالة: draft | التاريخ: 2026-12-02
 - حالات الوثائق: [GOV-01](DOCUMENT-CONTROL.md). السجل هو مرجع مسارات وحالات الوثائق؛ النسخ الحالية في M00 مسودات للمراجعة.
 
 | ID | الاسم المرجعي (كما في الخطة) | المسار | الحالة | مالك الدور |
@@ -36,6 +36,7 @@
 | ARC-DIAGRAM-R1 | R1 Diagram Views | [مخططات R1](../foundation/R1-DIAGRAMS.md) | draft | المعماري |
 | M00-REVIEW | Foundation Review | [تقرير المراجعة](../foundation/M00-REVIEW.md) | draft | الجودة |
 | M01-BOOTSTRAP | Bootstrap Evidence | [تقرير M01](../implementation/M01-BOOTSTRAP.md) | draft | التشغيل والجودة |
+| M01-DESIGN-IMPORT | Design system import evidence | [دليل الدمج](../implementation/M01-DESIGN-IMPORT.md) | draft | التصميم والجودة |
 
 DOC-003 معتمدة كنطاق تخطيطي R1 وفق توجيه المتابعة ودمج PR #2؛ باقي الوثائق مسودات هندسية تُراجع عند التنفيذ. DOC-015 يحتاج استكمال مصفوفة اختبارات فعلية بعد تهيئة البيئة. DOC-017 يحدد نطاقاً مقترحاً وتبعيات دون إعادة ترقيم M00..M14؛ ملكية الحالة باقية في GOV-04.
 
