@@ -31,6 +31,7 @@ final class ProfileController
         $actor = $request->user('web');
         DB::transaction(function () use ($actor, $preferences, $audit): void {
             $user = User::query()->whereKey($actor->id)->lockForUpdate()->firstOrFail();
+            if (!$user->active || $user->session_version !== $actor->session_version || $user->must_change_password) abort(401);
             $user->preferences = $preferences;
             $user->save();
             $audit->record($user, 'identity.preferences.update');
@@ -55,6 +56,7 @@ final class ProfileController
             }
             $user->password = Hash::make($data['password']);
             $user->session_version++;
+            $user->must_change_password = false;
             $user->save();
             $audit->record($user, 'identity.password.change');
             return $user->session_version;

@@ -54,6 +54,7 @@ final class SessionController
             'organization_id' => (string) $user->organization_id,
             'permissions' => $permissions->for($user),
             'preferences' => $user->preferences,
+            'must_change_password' => $user->must_change_password,
         ]]);
     }
 

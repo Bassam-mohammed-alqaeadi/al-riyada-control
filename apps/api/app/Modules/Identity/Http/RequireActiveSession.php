@@ -22,6 +22,9 @@ final class RequireActiveSession
             $request->session()->regenerateToken();
             return response()->json(['error' => ['code' => 'UNAUTHENTICATED', 'message' => 'Authentication required']], 401);
         }
+        if ($user->must_change_password && !in_array($request->route()?->getName(), ['identity.me', 'identity.logout', 'identity.password'], true)) {
+            return response()->json(['error' => ['code' => 'PASSWORD_CHANGE_REQUIRED', 'message' => 'Change password before continuing']], 403);
+        }
         return $next($request);
     }
 }
