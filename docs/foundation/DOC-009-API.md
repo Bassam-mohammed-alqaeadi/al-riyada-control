@@ -1,5 +1,5 @@
 # DOC-009 — API | العقود والتكامل
-- الإصدار: 0.1.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: المعماري
+- الإصدار: 0.2.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: المعماري
 - ADR-0006 proposed. أمثلة REST /api/v1 وsnake_case متوافقة مع DOC-013؛ ليست endpoints منفذة. OpenAPI عقد قابل للتحقق في M01، generated TS client من المصدر الواحد.
 - [Architecture](DOC-006-TECHNICAL-ARCHITECTURE.md)، [Security](DOC-011-SECURITY.md).
 
@@ -11,7 +11,7 @@ GET قراءة بلا side effect، POST إنشاء/command، PATCH تغيير �
 |---|---|---|
 | GET /api/v1/product-types | catalog.product_type.read | تعريفات متاحة |
 | POST /api/v1/product-types | catalog.product_type.create | إنشاء مسودة نوع |
-| POST /api/v1/product-types/{id}/publish | catalog.product_type.publish | نشر مع اعتماد صالح |
+| POST /api/v1/product-types/{id}/publish | catalog.product_type.publish | نشر بعد التحقق والموافقة عند الخطر |
 | POST /api/v1/products | catalog.product.create | سجل مع schema version |
 | GET /api/v1/products/{id} | catalog.product.read | قراءة الحقول المسموحة |
 | POST /api/v1/service-requests | field_service.service_request.create | طلب خدمة |
@@ -37,3 +37,6 @@ GET قراءة بلا side effect، POST إنشاء/command، PATCH تغيير �
 - Events: envelope id/type/version/occurred_at/organization_id/aggregate_id/correlation_id/data minimal؛ transactional outbox، at-least-once مع dedupe؛ لا وعد exactly once.
 - Auth candidate جلسة/Sanctum أو OAuth/OIDC حسب استخدام؛ CORS origin allowlist، CSRF عند cookie، secure/httpOnly/sameSite في إنتاج، تدوير وإلغاء، rate limits وfield masks. يحدد ADR بعد تجربة محلية.
 - API clients لا تعتمد على أسماء داخلية للجداول. اختبارات التوافق والتحقق المباشر من API وتجاوز الواجهة، replay وconflict وunknown fields وscope، pagination، webhook tampering.
+
+## عقد R1 المحلي
+مسار مرشح POST /api/v1/product-inquiries لطلب منتج دون شراء، ومسار public intake لطلب خدمة ببيانات اتصال لازمة وعنوان وصفي حسب التغطية؛ idempotency لمنع الازدواج عند retry، rate limits ومكافحة الإساءة. الرد العام رقم مرجعي فقط بلا معلومات خاصة؛ متابعة العميل تتطلب هوية أو رمز متابعة عشوائي محدود/منتهي الصلاحية وفق ADR-0006، لا رقم طلب وحده. GET public catalog يعرض الحقول المنشورة المسموحة. الوسائل الهاتف/واتساب روابط قابلة للتكوين، لا مزود إرسال مفترض. عروض السعر decimal string مع currency_code (YER افتراضي قابل للتكوين). checkout/webhooks/settlement تؤجل إلى تفعيل R2. وثق OpenAPI تدريجياً للـ endpoints المنفذة فقط؛ الأمثلة المستقبلية ليست التزاماً بإتاحتها.

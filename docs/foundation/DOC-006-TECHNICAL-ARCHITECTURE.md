@@ -1,10 +1,15 @@
 # DOC-006 — Technical Architecture | المعمارية التقنية
-- الإصدار: 0.1.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: المعماري
+- الإصدار: 0.2.0 | الحالة: draft | التاريخ: 2026-12-02 | المالك: المعماري
 - [System Registry](DOC-004-SYSTEM-REGISTRY.md)، [Dynamic Architecture](DOC-007-DYNAMIC-ARCHITECTURE.md)، [ADR](../governance/DOC-018-ADR.md).
 - React + Laravel شرط مؤكد؛ Next.js وPostgreSQL وmodular monolith تصميم مرشح، لا نتائج اختبار توافق أو قرار اعتماد تفصيلي.
 
 ## C4-L1 — System Context
-```mermaid
+![DIA-001 — Engineering diagram](../diagrams/DIA-001.svg)
+
+<details>
+<summary>Mermaid source — DIA-001 (editable)</summary>
+
+```text
 flowchart LR
   V["Visitor / Customer"] --> ARC["Al-Riyada Control"]
   E["Employee / Technician"] --> ARC
@@ -15,10 +20,17 @@ flowchart LR
   ARC --> N["Messaging provider (optional)"]
   ARC --> F["External accounting (optional)"]
 ```
+
+</details>
 حدود الثقة: الإنترنت غير موثوق؛ الموظف ليس مدير منصة؛ موصلات الخارج تتحقق من الرسائل ولا تصل إلى DB. لا اختيار مزود في M00.
 
 ## C4-L2 — Containers
-```mermaid
+![DIA-002 — Engineering diagram](../diagrams/DIA-002.svg)
+
+<details>
+<summary>Mermaid source — DIA-002 (editable)</summary>
+
+```text
 flowchart TB
   U["Browsers / Mobile web"] --> WEB["React / Next.js web"]
   WEB --> API["Laravel API"]
@@ -34,10 +46,17 @@ flowchart TB
   WK --> OBS
   WEB --> OBS
 ```
-تطبيق واجهات موحد مرشح: public، admin، portal، field ضمن route groups؛ فصل bundle والصلاحيات والحدود، SSR للمحتوى العام، عدم cache لبيانات خاصة دون مفاتيح عزل. لا أسرار في client. API هو سلطة الأعمال، لا تكرار منطق السعر أو الصلاحية في Next.js. في الإنتاج يفضل origin موحد/وكيل عكسي عند قبول ADR-0006. cache/queue/storage خيارات قابلة للاستبدال.
+
+</details>
+تطبيق واجهات موحد مرشح: public وadmin في R1؛ portal وfield عند الحاجة ضمن route groups؛ فصل bundle والصلاحيات والحدود، SSR للمحتوى العام، عدم cache لبيانات خاصة دون مفاتيح عزل. لا أسرار في client. API هو سلطة الأعمال، لا تكرار منطق السعر أو الصلاحية في Next.js. في الإنتاج يفضل origin موحد/وكيل عكسي عند قبول ADR-0006. cache/queue/storage خيارات قابلة للاستبدال.
 
 ## C4-L3 — Components / Dependency rule
-```mermaid
+![DIA-003 — Engineering diagram](../diagrams/DIA-003.svg)
+
+<details>
+<summary>Mermaid source — DIA-003 (editable)</summary>
+
+```text
 flowchart TB
   HTTP["HTTP adapters / controllers"] --> APP["Application use cases"]
   APP --> DOM["Domain aggregates / policies"]
@@ -48,6 +67,8 @@ flowchart TB
   APP --> MOD["Other module public contracts"]
   DOM --> TYPES["Shared kernel: money / IDs / time"]
 ```
+
+</details>
 تدخل الأوامر عبر controllers وvalidation ثم authorization/use case ثم قواعد المجال؛ لا يمر Eloquent عبر عقد مجال. العقود تتعامل مع DTOs ثابتة، أخطاء معرفة، أو أحداث. لا يستورد domain طبقة UI أو infrastructure. لا container service locator في منطق المجال. لا shared kernel يحتوي منطق نشاط؛ أي خدمة مشتركة لها مالك واحد. يقرر ADR-0002 نمط تنظيم Laravel الفعلي؛ المثال لا يفرض DDD كامل في كل CRUD.
 
 ## بنية المستودع المقترحة
@@ -64,10 +85,15 @@ flowchart TB
 داخل api: Modules/<Domain>/Application, Domain, Infrastructure, Presentation (فقط ما يحتاجه المجال). داخل web: app route groups، features/<domain>، shared/ui، shared/api generated client. عدم نسخ components أو استخدام مجلد utils لخلط المسؤوليات. لا إنشاء مجلدات فارغة لمجرد المخطط. اتجاه التبعيات يختبر آلياً عند M01.
 
 ## مسار الطلب ومرونة التشغيل
-الهوية والسياق المصدق → policy → typed request → use case → transaction → audit/outbox → response؛ عمليات مزود خارجي بعد تثبيت الحالة اللازمة، retry محدود وidempotency، dead-letter/reconciliation، لا انتظار داخل transaction للشبكة. read models مخصصة للتقارير. تقسيم خدمة مستقلة فقط عند وجود قياس/متطلب عزل أو نشر؛ يبدأ من عقد ثابت لا rewrite.
+الهوية والسياق المصدق → policy → typed request → use case → transaction → audit/outbox → response؛ عمليات مزود خارجي بعد تثبيت الحالة اللازمة، retry محدود وidempotency، dead-letter/reconciliation، لا انتظار داخل transaction للشبكة. استعلامات قراءة بسيطة للملخص في R1، read models مستقلة فقط عند قياس الحاجة. تقسيم خدمة مستقلة فقط عند وجود قياس/متطلب عزل أو نشر؛ يبدأ من عقد ثابت لا rewrite.
 
 ## مخطط التوزيع
-```mermaid
+![DIA-004 — Engineering diagram](../diagrams/DIA-004.svg)
+
+<details>
+<summary>Mermaid source — DIA-004 (editable)</summary>
+
+```text
 flowchart LR
   subgraph Local_Windows
     W["localhost:3000"] --> A["127.0.0.1:8000"]
@@ -83,4 +109,9 @@ flowchart LR
     NA --> PS["Private storage"]
   end
 ```
+
+</details>
 لا تعرض DB أو queue للإنترنت. فصل بيئات وأسرار، مراقبة ونشر واستعادة حسب DOC-016. مخطط الإنتاج لا يحدد مزوداً أو سعة أو توفر HA. تثبت ميزانيات الأداء، اعتماديات الحزم، security threat model، وtest seams في M01 قبل اعتماد البنية.
+
+## بنية تشغيل متناسبة مع الشركة
+DIA-001..004 تصاميم مستهدفة تشمل قدرات اختيارية. في R0/R1: تطبيق React/Next.js واحد مرشح للواجهة العامة والإدارة، Laravel واحد، PostgreSQL واحد، تخزين ملفات محلي خاص/عام مفصول وفق السياسة، TLS ونسخ احتياطي. لا microservices أو Kubernetes أو Redis أو S3 أو worker مستقل إلزامي؛ استخدم قدرات Laravel وقاعدة البيانات للمهام عند الحاجة بعد اختبارها، ثم انقل المزود عند ثبوت القيمة. لا Outbox/queue لكل CRUD؛ الأحداث الموثوقة عند أثر خارجي أو عمل غير متزامن. احتفظ بحدود المجالات دون طبقات أو repositories لكل جدول. افصل مسارات الواجهة العامة والإدارة والصلاحيات؛ لا بوابات مستقلة مبكراً. مخطط R1 في [الفهرس](DIAGRAM-INDEX.md). حسم Next.js ونسخ الحزم والتشغيل في M01.
