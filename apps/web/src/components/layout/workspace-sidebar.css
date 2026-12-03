@@ -1,7 +1,7 @@
 /* Sidebar only: theme tokens, sizing, interaction and independent scrolling. */
 .app-shell {
-  --riyada-sidebar-width: 248px;
-  --riyada-sidebar-compact-width: 76px;
+  --riyada-sidebar-width: 196px;
+  --riyada-sidebar-compact-width: 54px;
   --riyada-chrome-bg: #fdfdff;
   --riyada-chrome-text: #0f1136;
   --riyada-chrome-border: #dce0eb;
@@ -255,8 +255,8 @@
 
 
 /* M01: approved workspace proportions; original interaction and palette retained. */
-.app-shell { --riyada-header-height: 68px; }
-.app-shell[data-density="compact"] { --riyada-sidebar-width:224px; --riyada-sidebar-compact-width:64px; --riyada-header-height:56px; }
+.app-shell { --riyada-header-height: 48px; }
+.app-shell[data-density="compact"] { --riyada-sidebar-width:196px; --riyada-sidebar-compact-width:54px; --riyada-header-height:48px; }
 @media (min-width:701px) {
   .riyada-sidebar, .dark-theme .riyada-sidebar { border-image:linear-gradient(to bottom,var(--side-bg) 0 var(--riyada-header-height),var(--side-border) var(--riyada-header-height)) 1; }
 }
@@ -278,10 +278,12 @@
 .riyada-sidebar-environment { width:7px; height:7px; border-radius:50%; background:var(--side-accent); flex:none; }
 .riyada-sidebar--compact .riyada-sidebar-bottom { justify-content:center; }
 @media (min-width:701px) {
-  .app-shell[data-density="compact"] .riyada-sidebar-nav { padding:10px 8px; gap:3px; }
-  .app-shell[data-density="compact"] .riyada-nav-item { min-height:36px; padding:5px 10px; gap:10px; font-size:13px; }
+  .riyada-sidebar-nav { padding:8px; gap:2px; }
+  .riyada-nav-item { min-height:30px; padding:4px 8px; gap:8px; font-size:12px; border-radius:7px; }
+  .app-shell[data-density="compact"] .riyada-sidebar-nav { padding:8px; gap:2px; }
+  .app-shell[data-density="compact"] .riyada-nav-item { min-height:30px; padding:4px 8px; gap:8px; font-size:12px; border-radius:7px; }
   .app-shell[data-density="compact"] .riyada-sidebar--compact .riyada-nav-item { padding-inline:0; }
-  .app-shell[data-density="compact"] .riyada-nav-active::before { inset-block:7px; }
+  .app-shell[data-density="compact"] .riyada-nav-active::before { inset-block:6px; }
 }
 @media (max-width:700px) {
   .riyada-sidebar-brand,.riyada-sidebar--compact .riyada-sidebar-brand { height:76px; padding:10px 14px; padding-inline-end:56px; }
