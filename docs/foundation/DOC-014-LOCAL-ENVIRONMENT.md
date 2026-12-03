@@ -39,5 +39,13 @@
 ## ملاءمة التطوير المحلي
 ابدأ بأدوات Windows المذكورة دون حاويات أو خدمات إضافية. مراعاة تنزيل الاعتماديات مرة واحدة مع lockfiles وcache آمن، تشغيل بسيط قابل للتكرار، لا حزم ثقيلة دون حاجة. لغة النظام العربية واتجاه RTL، locale/timezone وعملة قابلة للتكوين (Asia/Aden وYER افتراضيان مقترحان). لا تغيير الإصدارات أو ادعاء توافق قبل TASK-M01-001. لا شبكة محلية خارجية أو بيانات عملاء حقيقية أثناء الاختبار.
 
-## أدوات M01 الفعلية
-[تقرير التشغيل](../implementation/M01-BOOTSTRAP.md) يملك حالة الاختبار. `scripts/check-environment.ps1` و`setup-local.ps1` و`smoke-local.ps1` متوفرة في فرع M01، لم تُشغّل على Windows. في بيئة Linux المتاحة هنا PHP 8.4.24 وNode 22.16.0 وnpm 10.9.2، بلا Composer أو PostgreSQL؛ اتصال npm غير متاح. لا تعتبر هذه إصدارات جهاز المستخدم. APP_TIMEZONE UTC للتخزين، توطين العرض Asia/Aden عند تنفيذ الإعدادات. الحزم المرئية مؤجلة لحين الحاجة.
+## أدوات M01 الفعلية (تحقق Windows — 2026-12-02)
+- تم التحقق الفعلي على جهاز Windows (الفرع `feature/m01-bootstrap`):
+  - **OS**: Windows (PowerShell 5.1)
+  - **PHP**: `8.5.0` NTS VC++ 2022 x64 (`C:\php\php.exe`, ملف التهيئة `C:\php\php.ini`)؛ جميع الامتدادات المطلوبة محملة (`ctype, curl, dom, fileinfo, filter, hash, mbstring, openssl, pcre, PDO, pdo_pgsql, pgsql, session, tokenizer, xml, zip, bcmath, gd`؛ `intl` غير مفعل حالياً ولا تطلبه حزم M01).
+  - **Composer**: `2.9.2` (`C:\ProgramData\ComposerSetup\bin\composer.bat`)؛ `laravel/framework v12.75.0`.
+  - **PostgreSQL**: `16.4` (`C:\Program Files\PostgreSQL\16\bin\psql.exe`)؛ الخدمة `postgresql-x64-16` تعمل على `127.0.0.1:5432`؛ تم إنشاء المستخدم المحدود `al_riyada_app` (`NOSUPERUSER NOCREATEDB NOCREATEROLE`) وقاعدتي `al_riyada_control` (التطوير) و`al_riyada_control_test` (الاختبار).
+  - **Node.js / npm**: `v22.23.2` / `12.0.2` (`C:\Users\bassa\AppData\Local\hermes\node\`)؛ ملاحظة: يوجد مسار ثانٍ لـ Node.js `v22.18.0` في `C:\Program Files\nodejs\` بترتيب لاحق في `PATH`.
+  - **Next.js / React / TypeScript**: `next 16.4.6` (Turbopack)، `react 19.3.1`، `react-dom 19.3.1`، `typescript 5.9.3`، `eslint 9.39.5`.
+  - **Git**: `2.51.0.windows.2` (`C:\Program Files\Git\cmd\git.exe`).
+- [تقرير التشغيل](../implementation/M01-BOOTSTRAP.md) يملك سجل الاختبارات والنتائج. APP_TIMEZONE `UTC` للتخزين، وتوطين العرض `Asia/Aden` عند تنفيذ الإعدادات. الحزم المرئية مؤجلة لحين الحاجة.
