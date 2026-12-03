@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Al-Riyada Control Bootstrap API
-  version: 0.2.2
+  version: 0.3.0
 servers:
   - url: http://127.0.0.1:8000/api/v1
 paths:
@@ -506,6 +506,159 @@ paths:
           description: Pilot disabled
         '429':
           description: Rate limited
+  /catalog/{kind}/types:
+    get:
+      operationId: listCatalogTypes
+      security: [{sessionCookie: []}]
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema: {type: string, enum: [product, service, bundle]}
+      responses:
+        '200':
+          description: Up to 100 immutable scoped type definitions
+        '401':
+          description: Missing or stale session
+        '403':
+          description: Permission denied
+        '404':
+          description: Pilot disabled or scoped record missing
+        '422':
+          description: Invalid input
+        '429':
+          description: Rate limited
+    post:
+      operationId: createCatalogType
+      security: [{sessionCookie: []}]
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema: {type: string, enum: [product, service, bundle]}
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogTypeWrite'
+      responses:
+        '201':
+          description: Type definition version one created
+        '401':
+          description: Missing or stale session
+        '403':
+          description: Permission denied
+        '404':
+          description: Pilot disabled or scoped record missing
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Invalid input
+        '429':
+          description: Rate limited
+  /catalog/{kind}/items:
+    get:
+      operationId: listCatalogItems
+      security: [{sessionCookie: []}]
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema: {type: string, enum: [product, service, bundle]}
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 10000}
+        - name: q
+          in: query
+          schema: {type: string, maxLength: 100}
+        - name: status
+          in: query
+          schema: {type: string, enum: [draft, ready, archived]}
+        - name: sort
+          in: query
+          schema: {type: string, enum: [newest, name, code]}
+      responses:
+        '200':
+          description: Scoped filtered page of 20 catalog records
+        '401':
+          description: Missing or stale session
+        '403':
+          description: Permission denied
+        '404':
+          description: Pilot disabled or scoped record missing
+        '422':
+          description: Invalid input
+        '429':
+          description: Rate limited
+    post:
+      operationId: createCatalogItem
+      security: [{sessionCookie: []}]
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema: {type: string, enum: [product, service, bundle]}
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogItemCreate'
+      responses:
+        '201':
+          description: Catalog record created; not publicly published
+        '401':
+          description: Missing or stale session
+        '403':
+          description: Permission denied
+        '404':
+          description: Pilot disabled or scoped record missing
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Invalid input
+        '429':
+          description: Rate limited
+  /catalog/{kind}/items/{item}:
+    patch:
+      operationId: updateCatalogItem
+      security: [{sessionCookie: []}]
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema: {type: string, enum: [product, service, bundle]}
+        - name: item
+          in: path
+          required: true
+          schema: {type: string, pattern: '^[1-9][0-9]{0,17}$'}
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogItemUpdate'
+      responses:
+        '200':
+          description: Catalog record updated with incremented revision
+        '401':
+          description: Missing or stale session
+        '403':
+          description: Permission denied
+        '404':
+          description: Pilot disabled or scoped record missing
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Invalid input
+        '429':
+          description: Rate limited
+        '409':
+          description: Revision conflict; reload before editing
 components:
   securitySchemes:
     sessionCookie:
@@ -520,6 +673,58 @@ components:
       required: true
       schema: {type: string}
   schemas:
+    CatalogTypeWrite:
+      allOf:
+        - $ref: '#/components/schemas/OwnerConfirmation'
+        - type: object
+          required: [key, name, fields]
+          properties:
+            key: {type: string, pattern: '^[a-z][a-z0-9_]{0,63}$'}
+            name: {type: string, maxLength: 160}
+            fields:
+              type: array
+              maxItems: 20
+              items:
+                type: object
+                additionalProperties: false
+                required: [key, label, kind, required]
+                properties:
+                  key: {type: string, pattern: '^[a-z][a-z0-9_]{0,63}$'}
+                  label: {type: string, maxLength: 160}
+                  kind: {type: string, enum: [text, integer, boolean, select]}
+                  required: {type: boolean}
+                  options:
+                    type: array
+                    maxItems: 30
+                    items:
+                      type: object
+                      required: [value, label]
+                      properties:
+                        value: {type: string, pattern: '^[a-z][a-z0-9_]{0,63}$'}
+                        label: {type: string, maxLength: 160}
+    CatalogItemCreate:
+      allOf:
+        - $ref: '#/components/schemas/OwnerConfirmation'
+        - type: object
+          required: [type_id, code, name, price_mode, amount, status, attributes]
+          properties:
+            type_id: {type: string, pattern: '^[1-9][0-9]{0,17}$'}
+            code: {type: string, pattern: '^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$'}
+            name: {type: string, maxLength: 160}
+            name_en: {type: string, nullable: true, maxLength: 160}
+            category: {type: string, nullable: true, maxLength: 120}
+            description: {type: string, nullable: true, maxLength: 5000}
+            price_mode: {type: string, enum: [fixed, quote]}
+            amount: {type: string, nullable: true, pattern: '^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$'}
+            status: {type: string, enum: [draft, ready, archived]}
+            attributes: {type: object, additionalProperties: true, maxProperties: 20}
+    CatalogItemUpdate:
+      allOf:
+        - $ref: '#/components/schemas/CatalogItemCreate'
+        - type: object
+          required: [revision]
+          properties:
+            revision: {type: integer, minimum: 1, maximum: 2147483646}
     OwnerConfirmation:
       type: object
       required: [current_password]

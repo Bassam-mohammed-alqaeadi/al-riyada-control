@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Catalog\Controllers\CatalogController;
 use App\Modules\Identity\Controllers\OrganizationController;
 use App\Modules\Identity\Controllers\AdministrationController;
 use App\Modules\Identity\Controllers\ProfileController;
@@ -23,6 +24,13 @@ Route::prefix('api/v1')->middleware([IdentityEnabled::class, 'throttle:60,1,iden
         Route::get('identity/audit', [OrganizationController::class, 'audit']);
         Route::get('organization/branches', [OrganizationController::class, 'branches']);
         Route::get('identity/permissions', [OrganizationController::class, 'permissions']);
+        Route::get('catalog/{kind}/types', [CatalogController::class, 'types'])->whereIn('kind', ['product','service','bundle']);
+        Route::get('catalog/{kind}/items', [CatalogController::class, 'items'])->whereIn('kind', ['product','service','bundle']);
+        Route::middleware('throttle:10,1,catalog-write')->group(function (): void {
+            Route::post('catalog/{kind}/types', [CatalogController::class, 'createType'])->whereIn('kind', ['product','service','bundle']);
+            Route::post('catalog/{kind}/items', [CatalogController::class, 'createItem'])->whereIn('kind', ['product','service','bundle']);
+            Route::patch('catalog/{kind}/items/{item}', [CatalogController::class, 'updateItem'])->whereIn('kind', ['product','service','bundle'])->where('item', '[1-9][0-9]{0,17}');
+        });
         Route::middleware('throttle:10,1,identity-admin')->group(function (): void {
             Route::patch('organization', [AdministrationController::class, 'updateOrganization']);
             Route::post('organization/branches', [AdministrationController::class, 'createBranch']);

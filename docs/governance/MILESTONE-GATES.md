@@ -8,12 +8,12 @@
 | M00 | نطاق ورؤية ومتطلبات وسجل مجالات، حوكمة ومصطلحات وقرارات مفتوحة وخارطة أولويات واعتماد المالك | closed |
 | M01 | تحقق Windows والإصدارات، bootstrap محلي، عقود معمارية، إعدادات آمنة، CI أولي موثق | in-progress |
 | M02 | المؤسسة وIAM، اختبارات نطاق وحقل، سجل تدقيق | in-progress |
-| M03 | سجل metadata وحل الإعدادات وإصدارات المخططات، تحقق وترحيل | planned |
+| M03 | سجل metadata وحل الإعدادات وإصدارات المخططات، تحقق وترحيل | in-progress |
 | M04 | منشئات الحقول والنماذج وطرق العرض، تحقق UI/API وعينات متعددة | planned |
 | M05 | workflow/rules وأتمتة آمنة وموافقات ومحاكاة ونشر وتدقيق | planned |
 | M06 | نظام تصميم وإطار الإدارة، RTL/LTR وحالات الاستجابة والوصول | planned |
 | M07 | Studio بالقدر المقرر؛ الأنواع والحقول أولاً، الاستيراد والتبعيات المتقدمة لاحقاً | planned |
-| M08 | PIM وخدمات ديناميكية، نوعان مختلفان على الأقل لكل مسار مقرر، اختبار تكاملي | planned |
+| M08 | PIM وخدمات ديناميكية، نوعان مختلفان على الأقل لكل مسار مقرر، اختبار تكاملي | in-progress |
 | M09 | موقع ومتجر وCMS قابل للنشر، SEO والطلبات بحسب النطاق المعتمد | planned |
 | M10 | CRM ومبيعات وعقود وصلاحيات ولقطات أسعار | planned |
 | M11 | دورة خدمة ميدانية مكتملة، معاينة وجدولة وتقرير وجودة حسب النطاق | planned |
@@ -45,3 +45,5 @@ CR-001 يقر توجه الشركة اليمنية والبساطة؛ DOC-003 ي
 قبل التنفيذ: حدد المستخدم والمالك والعميل، الهدف، نطاق الإصدار، رحلة الاستخدام، إعدادات التحكم والتخصيص، التبعيات، ومعيار القبول. لكل ميزة راجع الواجهة وحالاتها والحركة والوصول واللغات، البيانات والعقود والتحقق والصلاحيات، البحث والتكامل والتنبيهات عند الحاجة، التدقيق والاسترجاع والأداء والاختبارات والتوثيق. سجّل لكل محور: منطبق ومختبر / غير منطبق مع السبب / مؤجل بتبعية واضحة. لا تعتبر واجهة تجريبية خدمة مكتملة؛ لا تعرض قدرة غير منفذة على أنها تعمل. طبّق التناسب: لا تبنِ محركات عامة أو سياسات بلا حاجة مثبتة. دليل الإغلاق يبقى وفق بوابة الخروج أعلاه وموافقة المالك.
 
 2026-12-03: owner reported lint/typecheck/build successful at 20f4a84; earlier npm ci and 7 foundation tests passed on 4283f00/lockfile lineage. M01 remains in-progress pending browser/CI evidence and acceptance. M02 begins a disabled-by-default backend pilot; no production authorization or closure.
+
+2026-12-03: local owner report at adb561a confirms 15 Laravel tests/91 assertions, 14 frontend tests, lint/typecheck/build and live cookie/CSRF identity pilot on al_riyada_control_pilot; browser visual acceptance unavailable. M02 remains in-progress. Owner requested visible commercial screens; M03/M08 begin a bounded vertical catalog slice under existing local identity gates, not a declaration of closure or complete metadata engine. See [M03/M08 catalog pilot](../implementation/M03-M08-CATALOG-PILOT.md).

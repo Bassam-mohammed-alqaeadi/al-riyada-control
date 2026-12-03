@@ -8,3 +8,6 @@ Open http://localhost:3000/admin in development. Compact is default, the desktop
 
 ## Layout lab
 Open /layout-lab in development to preview eight reusable layouts and local-only interactions. Admin pages now compose the same layout primitives. No API writes; no new dependencies. Check mobile, keyboard, light/dark, compact/comfortable and local build before accepting M01.
+
+## Catalog vertical pilot
+Open /admin/products and /admin/services in development. Default is explicitly temporary interactive preview; enabled local identity pilot reads and writes the isolated PostgreSQL catalog through the existing allowlisted same-origin transport. See ../../docs/implementation/M03-M08-CATALOG-PILOT.md. No public publishing or checkout.

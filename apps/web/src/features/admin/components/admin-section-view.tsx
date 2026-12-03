@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/shared/empty-state"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { PageLayout, ResourceListLayout, MasterDetailLayout, SettingsLayout, StudioLayout } from "@/components/patterns/page-layouts"
 import type { AdminSection } from "../sections"
+import { CatalogWorkspace } from "@/features/catalog/components/catalog-workspace"
 
 function SettingsHub({ pilot }: { pilot: boolean }) {
   const groups = [
@@ -30,6 +31,6 @@ export function AdminSectionView({ section }: { section: AdminSection }) {
   const unavailable=<EmptyState icon={<Icon size={28} strokeWidth={1.65}/>} title="لم يتم ربط هذا القسم بعد" description="ستضاف العمليات الفعلية عند تنفيذ وحدة الأعمال وعقودها."/>
   const heading=<CardHeader title={"إدارة "+section.label} actions={<StatusBadge tone="neutral" label="قيد التطوير"/>}/>
   return <PageLayout title={section.label} description={section.description} context={<>مساحة العمل <ChevronLeft size={12} aria-hidden="true"/> {section.label}</>} actions={<Link href="/admin" className="admin-text-link">الرئيسية</Link>}>
-    {section.slug==="requests"?<MasterDetailLayout list={<>{heading}{unavailable}</>} detail={<EmptyState kind="selection"/>}/>:section.slug==="settings"?<SettingsHub pilot={pilot}/>:section.slug==="customization"?<CustomizationHub/>:<ResourceListLayout toolbar={heading}>{unavailable}</ResourceListLayout>}
+    {section.slug==="products"||section.slug==="services"?<CatalogWorkspace key={section.slug} initialKind={section.slug==="products"?"product":"service"} pilot={pilot}/>:section.slug==="requests"?<MasterDetailLayout list={<>{heading}{unavailable}</>} detail={<EmptyState kind="selection"/>}/>:section.slug==="settings"?<SettingsHub pilot={pilot}/>:section.slug==="customization"?<CustomizationHub/>:<ResourceListLayout toolbar={heading}>{unavailable}</ResourceListLayout>}
   </PageLayout>
 }

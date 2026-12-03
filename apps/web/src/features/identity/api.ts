@@ -1,7 +1,7 @@
 import type { Preferences } from "@/lib/preferences/definition"
 
 export type IdentityProfile = { id: string; name: string; email: string; organization_id: string; permissions: string[]; preferences: Preferences | null; must_change_password: boolean }
-export type PageMeta = { page: number; last_page: number; total: number }
+export type PageMeta = { page: number; last_page: number; total: number; currency_code?: string }
 export type Envelope<T> = { data: T; meta?: PageMeta }
 export type Company = { id: string | number; code: string; name: string; name_en: string | null; email: string | null; phone: string | null; address: string | null; currency_code: string; timezone: string }
 export type Branch = { id: string | number; code: string; name: string; active: boolean }
@@ -15,6 +15,7 @@ export class IdentityError extends Error {
     super(status === 401 ? "انتهت الجلسة أو بيانات الدخول غير صحيحة." :
       status === 403 ? "لا تملك صلاحية تنفيذ هذه العملية، أو يلزم تغيير كلمة المرور." :
       status === 404 ? "الخدمة غير مفعلة أو السجل غير متاح." :
+      status === 409 ? "تغيّر السجل منذ فتحه. حدّث القائمة قبل التعديل مجدداً." :
       status === 419 ? "انتهى رمز الحماية. أعد المحاولة بعد التحقق من حالة الجلسة." :
       status === 422 ? "تحقق من الحقول المدخلة أو كلمة المرور الحالية." :
       status === 429 ? "محاولات كثيرة. أعد المحاولة لاحقاً." :
@@ -24,16 +25,24 @@ export class IdentityError extends Error {
 }
 export function messageFor(error: unknown) { return error instanceof IdentityError ? error.message : "تعذر الاتصال بالخادم. تحقق من تشغيل الخدمة." }
 
-const paths = /^(?:auth\/(?:csrf|login|me|logout)|profile\/(?:preferences|password)|organization(?:\/branches(?:\/[1-9][0-9]{0,17})?)?|identity\/(?:users(?:\/[1-9][0-9]{0,17})?|roles(?:\/[1-9][0-9]{0,17})?|permissions|audit))$/
-export function identityUrl(path: string, page?: number) {
+const paths = /^(?:auth\/(?:csrf|login|me|logout)|profile\/(?:preferences|password)|organization(?:\/branches(?:\/[1-9][0-9]{0,17})?)?|identity\/(?:users(?:\/[1-9][0-9]{0,17})?|roles(?:\/[1-9][0-9]{0,17})?|permissions|audit)|catalog\/(?:product|service|bundle)\/(?:types|items(?:\/[1-9][0-9]{0,17})?))$/
+export function identityUrl(path: string, page?: number, filters?: { q?: string; status?: string; sort?: string }) {
   if (!paths.test(path)) throw new Error("Unsupported identity API path")
   if (page !== undefined && (!Number.isSafeInteger(page) || page < 1 || page > 10000)) throw new Error("Invalid page")
-  return "/identity-api/" + path + (page === undefined ? "" : "?page=" + page)
+  const query = new URLSearchParams()
+  if (page !== undefined) query.set("page", String(page))
+  if (filters) {
+    if (!/^catalog\/(product|service|bundle)\/items$/.test(path)) throw new Error("Filters require a catalog list")
+    if (filters.q !== undefined) { if (filters.q.length > 100) throw new Error("Invalid search"); query.set("q", filters.q) }
+    if (filters.status) { if (!["draft","ready","archived"].includes(filters.status)) throw new Error("Invalid status"); query.set("status", filters.status) }
+    if (filters.sort) { if (!["newest","name","code"].includes(filters.sort)) throw new Error("Invalid sort"); query.set("sort", filters.sort) }
+  }
+  return "/identity-api/" + path + (query.size ? "?" + query.toString() : "")
 }
-async function send<T>(path: string, options: RequestInit = {}, page?: number): Promise<Envelope<T>> {
+async function send<T>(path: string, options: RequestInit = {}, page?: number, filters?: { q?: string; status?: string; sort?: string }): Promise<Envelope<T>> {
   const headers = new Headers(options.headers)
   headers.set("Accept", "application/json")
-  const response = await fetch(identityUrl(path, page), { ...options, headers, credentials: "same-origin", cache: "no-store", redirect: "error" })
+  const response = await fetch(identityUrl(path, page, filters), { ...options, headers, credentials: "same-origin", cache: "no-store", redirect: "error" })
   const body: unknown = await response.json().catch(() => null)
   if (!response.ok) {
     if (response.status === 401 && !options.signal?.aborted && typeof window !== "undefined" && !["auth/me","auth/login","auth/csrf"].includes(path)) {
@@ -45,8 +54,8 @@ async function send<T>(path: string, options: RequestInit = {}, page?: number): 
   if (!body || typeof body !== "object" || !("data" in body)) throw new IdentityError(502)
   return body as Envelope<T>
 }
-export function getIdentity<T>(path: string, page?: number, signal?: AbortSignal) {
-  return send<T>(path, { signal }, page)
+export function getIdentity<T>(path: string, page?: number, signal?: AbortSignal, filters?: { q?: string; status?: string; sort?: string }) {
+  return send<T>(path, { signal }, page, filters)
 }
 export async function mutateIdentity<T>(path: string, method: "POST" | "PATCH", data: Record<string, unknown>) {
   // Fresh CSRF for each deliberate write, never persist a token or replay an uncertain mutation.
@@ -63,5 +72,5 @@ export function profileIsValid(value: unknown): value is IdentityProfile {
 export const permissionLabels: Record<string,string> = {
  "organization.profile.read":"قراءة بيانات الشركة","organization.profile.update":"تعديل بيانات الشركة",
  "organization.branch.manage":"إدارة الفروع","identity.user.read":"قراءة الموظفين","identity.user.manage":"إدارة الموظفين",
- "identity.role.read":"قراءة الأدوار","identity.role.manage":"إدارة الأدوار","identity.audit.read":"قراءة التدقيق"
+ "identity.role.read":"قراءة الأدوار","identity.role.manage":"إدارة الأدوار","identity.audit.read":"قراءة التدقيق", "catalog.read":"قراءة الكتالوج", "catalog.manage":"إدارة الكتالوج"
 }

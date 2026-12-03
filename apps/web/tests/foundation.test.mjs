@@ -20,3 +20,26 @@ const {validateView,queryRows}=await load("../src/lib/dynamic-ui/view-runtime.ts
 test("view rejects unregistered and duplicate columns",()=>{const column={field:"name",label:{ar:"اسم"}};const view={version:1,key:"v",kind:"table",columns:[column]};assert.ok(validateView(view,schema));assert.equal(validateView({...view,columns:[column,column]},schema),false);assert.equal(validateView({...view,columns:[{...column,field:"private"}]},schema),false)})
 test("view search, sorting and pagination are deterministic",()=>{const view={version:1,key:"v",kind:"table",columns:[{field:"count",label:{ar:"عدد"}}]};const rows=[{id:"1",values:{count:10}},{id:"2",values:{count:2}},{id:"3",values:{count:null}}];const q={search:"",sortField:"count",direction:"asc",page:1,pageSize:2};assert.deepEqual(queryRows(rows,view,q).rows.map(r=>r.id),["2","1"]);assert.equal(queryRows(rows,view,{...q,page:99}).page,2);assert.equal(queryRows(rows,view,{...q,search:"10"}).total,1);assert.equal(queryRows(rows,view,{...q,pageSize:NaN}).lastPage,1)})
 test("unknown hostile value keys are reported safely",()=>{const errors=validateValues(schema,JSON.parse('{"name":"abc","__proto__":1}'));assert.equal(Object.hasOwn(errors,"__proto__"),true)})
+
+const {validateType,validateDraft,validAmount,filterItems}=await load("../src/features/catalog/model.ts")
+const catalogType={id:"1",key:"synthetic",name:"Synthetic",version:1,fields:[{key:"count",label:"Count",kind:"integer",required:true},{key:"enabled",label:"Enabled",kind:"boolean",required:true}]}
+const catalogDraft={type_id:"1",code:"A-1",name:"Synthetic",name_en:null,category:"Example",description:null,price_mode:"fixed",amount:"0.00",status:"draft",attributes:{count:0,enabled:false}}
+test("catalog definitions reject duplicate or reserved keys and invalid choices",()=>{
+ assert.equal(validateType("synthetic","Synthetic",catalogType.fields),null)
+ assert.ok(validateType("constructor","Bad",[]))
+ assert.ok(validateType("synthetic","Bad",[catalogType.fields[0],catalogType.fields[0]]))
+ assert.ok(validateType("synthetic","Bad",[{key:"choice",label:"Choice",kind:"select",required:true,options:[]}]))
+})
+test("catalog values and decimal amounts reject invalid input without losing zero or false",()=>{
+ assert.equal(validateDraft(catalogDraft,catalogType),null)
+ for(const amount of ["-1","1e2","1.001","1000000000000","01"])assert.equal(validAmount(amount),false)
+ assert.ok(validateDraft({...catalogDraft,attributes:{count:"0",enabled:false}},catalogType))
+ assert.ok(validateDraft({...catalogDraft,attributes:{count:0,enabled:false,unknown:true}},catalogType))
+ assert.ok(validateDraft({...catalogDraft,price_mode:"quote"},catalogType))
+})
+test("catalog preview filters status and searches code and category",()=>{
+ const a={...catalogDraft,id:"1",currency_code:"YER",revision:1}
+ const b={...a,id:"2",code:"B-2",status:"ready"}
+ assert.deepEqual(filterItems([b,a],{q:"example",status:"draft",sort:"name"}).map(r=>r.id),["1"])
+ assert.deepEqual(filterItems([b,a],{q:"",status:"",sort:"code"}).map(r=>r.id),["1","2"])
+})

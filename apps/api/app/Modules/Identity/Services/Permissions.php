@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 final class Permissions
 {
     public const DELEGABLE = ['organization.profile.read', 'identity.user.read', 'identity.role.read', 'identity.audit.read'];
-    public const ADMIN = ['organization.profile.update', 'organization.branch.manage', 'identity.user.manage', 'identity.role.manage'];
+    public const ADMIN = ['organization.profile.update', 'organization.branch.manage', 'identity.user.manage', 'identity.role.manage', 'catalog.read', 'catalog.manage'];
     public const REGISTERED = [...self::DELEGABLE, ...self::ADMIN];
 
     public function for(User $user): array

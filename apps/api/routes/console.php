@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-Artisan::command('identity:bootstrap', function (): int {
+Artisan::command('identity:bootstrap {--pilot : Provision only the isolated pilot database}', function (): int {
     if (!app()->environment('local')) {
         $this->error('Initial owner bootstrap is limited to local environment until production provisioning is approved.');
         return 1;
     }
-    if (DB::connection()->getDriverName() !== 'pgsql' || DB::selectOne('select current_database() as name')->name !== 'al_riyada_control') {
+    if (DB::connection()->getDriverName() !== 'pgsql' || DB::selectOne('select current_database() as name')->name !== ($this->option('pilot') ? 'al_riyada_control_pilot' : 'al_riyada_control')) {
         $this->error('Unexpected database. Bootstrap refused.');
         return 1;
     }
@@ -25,7 +25,7 @@ Artisan::command('identity:bootstrap', function (): int {
         $this->error('Invalid owner details.');
         return 1;
     }
-    if (!$this->confirm('Create the first organization and owner in the local database?')) return 1;
+    if (!$this->confirm('Create the first organization and owner in '.($this->option('pilot') ? 'al_riyada_control_pilot' : 'al_riyada_control').'?')) return 1;
     $created = DB::transaction(function () use ($email, $name, $password): bool {
         DB::select('select pg_advisory_xact_lock(74102602)');
         if (DB::table('organizations')->exists() || DB::table('users')->exists()) return false;

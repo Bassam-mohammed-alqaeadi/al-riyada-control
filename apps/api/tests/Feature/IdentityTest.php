@@ -213,4 +213,35 @@ final class IdentityTest extends TestCase
         $this->assertSame($staff->session_version + 1, $staff->fresh()->session_version);
         $this->asSession($staff->fresh())->withSession(['identity_version' => $staff->session_version])->getJson('/api/v1/auth/me')->assertUnauthorized();
     }
+    public function test_catalog_type_and_item_validation_revision_and_audit(): void
+    {
+        $owner = $this->owner('catalog_owner');
+        $this->asSession($owner);
+        $type = $this->postJson('/api/v1/catalog/product/types', ['key'=>'equipment','name'=>'Equipment','fields'=>[
+            ['key'=>'warranty','label'=>'Warranty','kind'=>'integer','required'=>true],
+            ['key'=>'available','label'=>'Available','kind'=>'boolean','required'=>true],
+        ],'current_password'=>'Synthetic-pass-123'])->assertCreated()->json('data.id');
+        $payload = ['type_id'=>$type,'code'=>'sample-1','name'=>'Synthetic item','price_mode'=>'fixed','amount'=>'1200.50','status'=>'draft','attributes'=>['warranty'=>0,'available'=>false],'current_password'=>'Synthetic-pass-123'];
+        $this->postJson('/api/v1/catalog/product/items', array_replace($payload,['attributes'=>['warranty'=>'0','available'=>false]]))->assertUnprocessable();
+        $this->postJson('/api/v1/catalog/product/items', array_replace($payload,['amount'=>'-1']))->assertUnprocessable();
+        $id = $this->postJson('/api/v1/catalog/product/items',$payload)->assertCreated()->assertJsonPath('data.attributes.available',false)->assertJsonPath('data.currency_code','YER')->assertJsonPath('data.amount','1200.50')->json('data.id');
+        $this->getJson('/api/v1/catalog/product/items?q=SAMPLE&status=draft')->assertOk()->assertJsonCount(1,'data');
+        $this->patchJson('/api/v1/catalog/product/items/'.$id, array_replace($payload,['revision'=>1,'status'=>'ready']))->assertOk()->assertJsonPath('data.revision',2);
+        $this->patchJson('/api/v1/catalog/product/items/'.$id, $payload+['revision'=>1])->assertConflict();
+        $this->assertDatabaseHas('audit_events',['actor_id'=>$owner->id,'action'=>'catalog.item.update','resource_type'=>'catalog_item','resource_id'=>$id]);
+    }
+
+    public function test_catalog_is_scoped_and_rejects_invalid_definitions(): void
+    {
+        $owner = $this->owner('catalog_scope');
+        $other = $this->owner('catalog_other');
+        $this->asSession($owner);
+        $type = $this->postJson('/api/v1/catalog/service/types',['key'=>'visit','name'=>'Visit','fields'=>[],'current_password'=>'Synthetic-pass-123'])->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/catalog/service/types',['key'=>'invalid','name'=>'Invalid','fields'=>[['key'=>'constructor','label'=>'Invalid','kind'=>'text','required'=>false]],'current_password'=>'Synthetic-pass-123'])->assertUnprocessable();
+        $payload = ['type_id'=>$type,'code'=>'visit-1','name'=>'Visit','price_mode'=>'quote','amount'=>null,'status'=>'draft','attributes'=>[],'current_password'=>'Synthetic-pass-123'];
+        $this->postJson('/api/v1/catalog/product/items',$payload)->assertUnprocessable();
+        $this->asSession($other)->postJson('/api/v1/catalog/service/items',$payload)->assertUnprocessable();
+        $this->getJson('/api/v1/catalog/service/types')->assertOk()->assertJsonCount(0,'data');
+        $this->asSession($this->user('catalog_reader',true))->getJson('/api/v1/catalog/service/items')->assertForbidden();
+    }
 }
