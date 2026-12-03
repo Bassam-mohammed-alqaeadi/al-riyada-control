@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect,useState,type FormEvent } from "react"
+import { useEffect,useRef,useState,type FormEvent } from "react"
 import Link from "next/link"
 import { Plus, Package, LayoutGrid, List, SlidersHorizontal, Search, ArrowUpLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -72,12 +72,18 @@ function CatalogPanel({kind,remote,canEdit}:{kind:CatalogKind;remote:boolean;can
  const [editor,setEditor]=useState<Editor|null>(null)
  const [notice,setNotice]=useState<Notice|null>(null)
  const [busy,setBusy]=useState(false)
+ const editorRef=useRef<HTMLDivElement>(null)
+ useEffect(()=>{
+  if(editor){editorRef.current?.scrollIntoView({block:"start",behavior:"auto"});editorRef.current?.focus({preventScroll:true})}
+ },[editor])
  const requestKey=JSON.stringify([kind,page,filters,refresh])
  useEffect(()=>{
   if(!remote)return
   const c=new AbortController()
   Promise.all([getIdentity<CatalogType[]>("catalog/"+kind+"/types",undefined,c.signal),getIdentity<CatalogItem[]>("catalog/"+kind+"/items",page,c.signal,filters)]).then(([types,items])=>{
-   if(!c.signal.aborted)setResult({key:requestKey,data:{types:types.data,items:items.data,page:items.meta?.page??page,lastPage:items.meta?.last_page??1,total:items.meta?.total??items.data.length,currency:items.meta?.currency_code??"YER"}})
+   if(c.signal.aborted)return
+   if(!Array.isArray(types.data)||!Array.isArray(items.data)||!items.meta||typeof items.meta.currency_code!=="string"||! /^[A-Z]{3}$/.test(items.meta.currency_code))throw new IdentityError(502)
+   setResult({key:requestKey,data:{types:types.data,items:items.data,page:items.meta.page,lastPage:items.meta.last_page,total:items.meta.total,currency:items.meta.currency_code}})
   }).catch(e=>{if(!c.signal.aborted)setResult({key:requestKey,error:messageFor(e)})})
   return()=>c.abort()
  },[remote,kind,page,filters,requestKey])
@@ -119,7 +125,7 @@ function CatalogPanel({kind,remote,canEdit}:{kind:CatalogKind;remote:boolean;can
  function filter(next:CatalogFilters){setFilters(next);setPage(1);close()}
  function start(){setEditor(loaded?.types.length?{kind:"item"}:{kind:"type"})}
  return <div className="arc-stack">
-  <ResultNotice tone="info" message={remote?"بيانات قاعدة التجربة المعزولة؛ الجاهزية للمراجعة لا تعني النشر العام.":"معاينة تفاعلية مؤقتة تبدأ دون سجلات. يمكنك إنشاء أنواع وسجلات وتجربة جميع النماذج؛ تزول عند مغادرة القسم ولا ترسل إلى الخادم."}/>
+  <ResultNotice tone="info" message={remote?"بيانات قاعدة التجربة المعزولة؛ الجاهزية للمراجعة لا تعني النشر العام.":"معاينة تفاعلية مؤقتة تبدأ دون سجلات. يمكنك إنشاء أنواع وسجلات وتجربة جميع النماذج؛ تزول عند مغادرة القسم أو تبديل نوع الكتالوج ولا ترسل إلى الخادم."}/>
   {notice&&<ResultNotice {...notice} onDismiss={()=>setNotice(null)}/>}
   <div className="catalog-summary">
    <SurfaceCard className="workspace-panel"><small>السجلات المطابقة</small><strong>{loaded?.total??"—"}</strong></SurfaceCard>
@@ -137,9 +143,9 @@ function CatalogPanel({kind,remote,canEdit}:{kind:CatalogKind;remote:boolean;can
    {error?<div className="arc-stack"><ResultNotice tone="error" message={error}/><Button onClick={update}>إعادة المحاولة</Button></div>:!loaded?<p role="status">جاري تحميل الكتالوج…</p>:loaded.items.length===0?<EmptyState kind={filters.q||filters.status?"search":"empty"} title={filters.q||filters.status?undefined:"لا توجد سجلات بعد"} description={filters.q||filters.status?undefined:"ابدأ بتعريف نوع وخصائصه، ثم أضف أول سجل."} action={canEdit&&!filters.q&&!filters.status?<Button onClick={start} disabled={busy}><Plus size={16}/>البدء</Button>:undefined}/>:view==="table"?<DataTable label={kindLabels[kind]}><thead><tr><th>الاسم والرمز</th><th>النوع</th><th>التصنيف</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{loaded.items.map(r=><tr key={r.id}><td><strong>{r.name}</strong><small className="block" dir="ltr">{r.code}</small></td><td>{loaded.types.find(t=>t.id===r.type_id)?.name??"—"}</td><td>{r.category??"—"}</td><td>{price(r)}</td><td><StatusBadge label={statusLabels[r.status]} tone={tone(r.status)}/></td><td><div className="catalog-actions"><Button size="sm" variant="outline" disabled={busy} onClick={()=>setEditor({kind:"details",item:r})}>عرض</Button>{canEdit&&<Button size="sm" variant="ghost" disabled={busy} onClick={()=>setEditor({kind:"item",item:r})}>تعديل</Button>}</div></td></tr>)}</tbody></DataTable>:<div className="catalog-cards">{loaded.items.map(r=><SurfaceCard key={r.id} className="catalog-record arc-stack"><div className="catalog-record-icon"><Package size={24}/><StatusBadge label={statusLabels[r.status]} tone={tone(r.status)}/></div><h3>{r.name}</h3><small dir="ltr">{r.code}</small><p>{r.category??"بدون تصنيف"}</p><strong>{price(r)}</strong><div className="catalog-actions"><Button variant="outline" disabled={busy} onClick={()=>setEditor({kind:"details",item:r})}>التفاصيل</Button>{canEdit&&<Button variant="ghost" disabled={busy} onClick={()=>setEditor({kind:"item",item:r})}>تعديل</Button>}</div></SurfaceCard>)}</div>}
    {loaded&&<TableFooter summary={"الصفحة "+loaded.page+" من "+loaded.lastPage+" · "+loaded.total+" سجل"} pagination={<><Button size="sm" variant="outline" disabled={page<=1||busy} onClick={()=>{close();setPage(p=>p-1)}}>السابق</Button><Button size="sm" variant="outline" disabled={page>=loaded.lastPage||page>=10000||busy} onClick={()=>{close();setPage(p=>p+1)}}>التالي</Button></>}/>}
   </SurfaceCard>
-  {loaded&&<SurfaceCard className="workspace-panel arc-stack"><CardHeader title="أنواع السجلات" description="كل سجل مرتبط بتعريف ثابت الإصدار، ولا تتغير خصائصه بصمت."/><div className="catalog-types">{loaded.types.map(t=><div key={t.id}><strong>{t.name}</strong><small dir="ltr">{t.key} · v{t.version}</small><span>{t.fields.length} حقل مخصص</span></div>)}</div>{!loaded.types.length&&<p className="catalog-muted">لم يتم إنشاء أي نوع.</p>}</SurfaceCard>}
-  {editor&&loaded&&<SurfaceCard className="workspace-panel arc-stack" key={editor.kind+("item" in editor?(editor.item?.id??"new"):"new")}><CardHeader title={editor.kind==="type"?"تعريف نوع جديد":editor.kind==="details"?"تفاصيل السجل":editor.item?"تعديل السجل":"إضافة سجل"} actions={<Button variant="outline" disabled={busy} onClick={close}>إغلاق</Button>}/>
-  {editor.kind==="type"?<TypeEditor busy={busy} remote={remote} onSave={saveType}/>:editor.kind==="details"?<ItemDetails item={editor.item} type={loaded.types.find(t=>t.id===editor.item.type_id)}/>:<ItemEditor item={editor.item} types={loaded.types} busy={busy} remote={remote} currency={loaded.currency} onSave={(d,p)=>saveItem(d,p,editor.item)}/>}</SurfaceCard>}
+  {loaded&&<SurfaceCard className="workspace-panel arc-stack"><CardHeader title="أنواع السجلات" description="كل سجل مرتبط بتعريف ثابت الإصدار، ولا تتغير خصائصه بصمت."/><div className="catalog-types">{loaded.types.map(t=><div key={t.id}><strong>{t.name}</strong><small dir="ltr">{t.key} · v{t.version}</small><details><summary>{t.fields.length} حقل مخصص</summary>{t.fields.map(f=><p key={f.key} className="catalog-muted">{f.label} · {({text:"نص",integer:"عدد صحيح",boolean:"نعم / لا",select:"اختيار"})[f.kind]}{f.required?" · مطلوب":""}</p>)}</details></div>)}</div>{!loaded.types.length&&<p className="catalog-muted">لم يتم إنشاء أي نوع.</p>}</SurfaceCard>}
+  {editor&&loaded&&<div ref={editorRef} tabIndex={-1} className="catalog-editor" key={editor.kind+("item" in editor?(editor.item?.id??"new"):"new")}><SurfaceCard className="workspace-panel arc-stack"><CardHeader title={editor.kind==="type"?"تعريف نوع جديد":editor.kind==="details"?"تفاصيل السجل":editor.item?"تعديل السجل":"إضافة سجل"} actions={<Button variant="outline" disabled={busy} onClick={close}>إغلاق</Button>}/>
+  {editor.kind==="type"?<TypeEditor busy={busy} remote={remote} onSave={saveType}/>:editor.kind==="details"?<ItemDetails item={editor.item} type={loaded.types.find(t=>t.id===editor.item.type_id)}/>:<ItemEditor item={editor.item} types={loaded.types} busy={busy} remote={remote} currency={loaded.currency} onSave={(d,p)=>saveItem(d,p,editor.item)}/>}</SurfaceCard></div>}
  </div>
 }
 

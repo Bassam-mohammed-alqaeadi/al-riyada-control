@@ -17,8 +17,16 @@ final class CatalogController
 {
     public function __construct(private OwnerMutation $mutation, private Audit $audit, private DefinitionValidator $validator) {}
 
+    private function requirePilotDatabase(): void
+    {
+        $expected = app()->environment('testing') ? 'al_riyada_control_test' : 'al_riyada_control_pilot';
+        abort_unless(app()->environment('local','testing') && DB::connection()->getDriverName()==='pgsql' &&
+            DB::selectOne('select current_database() as name')->name===$expected,404);
+    }
+
     private function scoped(Request $request, string $kind, string $table)
     {
+        $this->requirePilotDatabase();
         abort_unless(app(Permissions::class)->allows($request->user('web'), 'catalog.read'), 403);
         return DB::table($table)->where('organization_id', $request->user('web')->organization_id)->where('kind', $kind);
     }
@@ -41,6 +49,7 @@ final class CatalogController
 
     public function createType(Request $request, string $kind): JsonResponse
     {
+        $this->requirePilotDatabase();
         $data = $request->validate(['key'=>['required','regex:/^[a-z][a-z0-9_]{0,63}$/D','not_in:constructor,prototype,__proto__'],'name'=>['required','string','max:160'],'fields'=>['present','array','max:20']]);
         $definition = $this->validator->definition($data['fields']);
         return $this->mutation->run($request,'catalog.manage',function (User $actor) use ($kind,$data,$definition) {
@@ -84,6 +93,7 @@ final class CatalogController
 
     private function save(Request $request, string $kind, ?string $id): JsonResponse
     {
+        $this->requirePilotDatabase();
         $data = $request->validate([
             'type_id'=>['required','regex:/^[1-9][0-9]{0,17}$/D'],
             'code'=>['required','regex:/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/D'],
